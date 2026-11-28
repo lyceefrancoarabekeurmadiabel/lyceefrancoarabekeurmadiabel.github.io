@@ -158,7 +158,20 @@
   .verif-message li.ko::before { content: '❌'; }
   .branchement-layout { display: grid; grid-template-columns: 260px 1fr; gap: 15px; margin-bottom: 20px; }
   @media (max-width: 900px) { .branchement-layout { grid-template-columns: 1fr; } }
-  .appareil-zone { background: linear-gradient(135deg, #0d47a1 0%, #1976d2 100%); border: 2px solid #4fc3f7; border-radius: 12px; padding: 15px; text-align: center; color: #fff; }
+  .appareil-zone { 
+  background: linear-gradient(135deg, #0d47a1 0%, #1976d2 100%); 
+  border: 2px solid #4fc3f7; 
+  border-radius: 12px; 
+  padding: 15px; 
+  text-align: center; 
+  color: #fff; 
+  
+  /* ✅ Ajouts pour figer le panneau */
+  position: sticky;
+  top: 90px; /* Reste sous la barre d'étapes */
+  max-height: calc(100vh - 110px); /* Ne dépasse pas l'écran */
+  overflow-y: auto; /* Scroll interne si trop grand */
+}
   .appareil-zone h4 { font-family: var(--serif); font-size: 14px; margin-bottom: 12px; color: #fff; }
   .oscillo-drag-item { background: rgba(255,255,255,0.15); border: 2px dashed rgba(255,255,255,0.5); border-radius: 10px; padding: 15px 10px; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 6px; }
   .oscillo-drag-item:hover { background: rgba(255,255,255,0.25); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.2); }
@@ -2423,15 +2436,15 @@ function updateConnexionsFilsBranchement() {
 }
 
 function ajouterFilBranchement() {
-  // ✅ Les fils apparaissent en bas du canvas
-  const margeBas = 80;
-  const longueur = 160;
-  const espacement = 40;
+  // ✅ Les fils apparaissent dans une zone visible (vers le bas du circuit)
+  const margeBas = 480; // Remonté pour être visible à l'écran
+  const longueur = 140;
+  const espacement = 30;
   const indexFil = branchement.fils.length;
   
-  // Position horizontale centrée
+  // Position horizontale centrée, décalée pour chaque fil
   const cx = W / 2 + (indexFil - 1.5) * (longueur + espacement);
-  const cy = H - margeBas;
+  const cy = margeBas;
   
   const fil = {
     id: 'bf' + branchement.prochainIdFil++,
@@ -2446,7 +2459,6 @@ function ajouterFilBranchement() {
   updateConnexionsFilsBranchement();
   jouerSon('pose');
   drawBranchement();
-  // ... (mettez à jour les appels de progression si besoin)
 }
 
 function drawBranchement() {
