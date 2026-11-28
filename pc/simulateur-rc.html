@@ -232,7 +232,8 @@
   .courbe-box canvas { display: block; width: 100%; height: auto; max-height: 250px; }
   .courbe-formule { background: #f9f7f2; border-radius: 8px; padding: 12px 15px; margin-top: 10px; font-family: 'Courier New', monospace; font-size: 13px; color: var(--ink); text-align: center; border-left: 4px solid var(--brass); }
   .courbe-controls { display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
-  .btn-courbe { padding: 12px 22px; border-radius: 8px; border: none; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; }
+  .btn-courbe { padding: 12px 22px; border-radius: 8px; border: none; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; font-size: 15px; /* Un peu plus grand */
+  padding: 14px 20px; /* Un peu plus épais */ }
   .btn-courbe.charge { background: linear-gradient(135deg, #4caf50, #66bb6a); color: #fff; box-shadow: 0 3px 10px rgba(76, 175, 80, 0.4); }
   .btn-courbe.decharge { background: linear-gradient(135deg, #ff9800, #f57c00); color: #fff; box-shadow: 0 3px 10px rgba(255, 152, 0, 0.4); }
   .btn-courbe.cycle { background: linear-gradient(135deg, #1976d2, #42a5f5); color: #fff; box-shadow: 0 3px 10px rgba(25, 118, 210, 0.4); }
@@ -1106,35 +1107,56 @@
         </div>
 
         <div class="charge-decharge-grid">
-          <div>
-            <div class="courbe-box charge">
-              <h4>🔋 CHARGE du condensateur</h4>
-              <canvas id="courbeCharge" width="500" height="280"></canvas>
-            </div>
-            <div class="courbe-formule">
-              U_C(t) = E · (1 − e^(−t/τ))
-            </div>
-            <div style="font-size: 13px; color: var(--slate); margin-top: 8px; text-align: center;">
-              ⚡ Interrupteur K <strong>fermé</strong><br>
-              U_C monte vers E
-            </div>
-          </div>
+  <!-- Colonne CHARGE -->
+  <div>
+    <div class="courbe-box charge">
+      <h4>🔋 CHARGE du condensateur</h4>
+      <canvas id="courbeCharge" width="500" height="280"></canvas>
+    </div>
+    <div class="courbe-formule">
+      U_C(t) = E · (1 − e^(−t/τ))
+    </div>
+    <div style="font-size: 13px; color: var(--slate); margin-top: 8px; text-align: center;">
+      ⚡ Interrupteur K <strong>fermé</strong><br>
+      U_C monte vers E
+    </div>
+    <!-- ✅ BOUTON DÉPLACÉ ICI -->
+    <div style="margin-top: 15px; text-align: center;">
+      <button class="btn-courbe charge" onclick="animerCourbe('charge')" style="width: 100%; justify-content: center;">
+        🔋 Animer la CHARGE
+      </button>
+    </div>
+  </div>
 
-          <div>
-            <div class="courbe-box decharge">
-              <h4>⚡ DÉCHARGE du condensateur</h4>
-              <canvas id="courbeDecharge" width="500" height="280"></canvas>
-            </div>
-            <div class="courbe-formule">
-              U_C(t) = E · e^(−t/τ)
-            </div>
-            <div style="font-size: 13px; color: var(--slate); margin-top: 8px; text-align: center;">
-              ⚡ Interrupteur K <strong>ouvert</strong><br>
-              U_C descend vers 0
-            </div>
-          </div>
-        </div>
-        <!-- 🎬 ANIMATION PÉDAGOGIQUE INTERACTIVE -->
+  <!-- Colonne DÉCHARGE -->
+  <div>
+    <div class="courbe-box decharge">
+      <h4>⚡ DÉCHARGE du condensateur</h4>
+      <canvas id="courbeDecharge" width="500" height="280"></canvas>
+    </div>
+    <div class="courbe-formule">
+      U_C(t) = E · e^(−t/τ)
+    </div>
+    <div style="font-size: 13px; color: var(--slate); margin-top: 8px; text-align: center;">
+      ⚡ Interrupteur K <strong>ouvert</strong><br>
+      U_C descend vers 0
+    </div>
+    <!-- ✅ BOUTON DÉPLACÉ ICI -->
+    <div style="margin-top: 15px; text-align: center;">
+      <button class="btn-courbe decharge" onclick="animerCourbe('decharge')" style="width: 100%; justify-content: center;">
+        ⚡ Animer la DÉCHARGE
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ✅ NOUVEAU BOUTON CYCLE COMPLET CENTRÉ EN BAS -->
+<div style="text-align: center; margin-bottom: 25px;">
+  <button class="btn-courbe cycle" onclick="animerCourbe('cycle')" style="padding: 12px 30px;">
+    🔄 Lancer le cycle complet (Charge + Décharge)
+  </button>
+</div>
+
 <div class="anim-pedago-zone">
   <div class="anim-pedago-header">
     <h4>🎬 Animation pédagogique — Circuit RC en action</h4>
@@ -1181,18 +1203,6 @@
     </div>
   </div>
 </div>
-
-        <div class="courbe-controls">
-          <button class="btn-courbe charge" onclick="animerCourbe('charge')">
-            🔋 Animer la CHARGE
-          </button>
-          <button class="btn-courbe decharge" onclick="animerCourbe('decharge')">
-            ⚡ Animer la DÉCHARGE
-          </button>
-          <button class="btn-courbe cycle" onclick="animerCourbe('cycle')">
-            🔄 Cycle complet
-          </button>
-        </div>
 
         <div class="info-encadre">
           <strong>💡 À retenir :</strong><br>
