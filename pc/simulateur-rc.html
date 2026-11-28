@@ -3866,10 +3866,17 @@ if (!CanvasRenderingContext2D.prototype.roundRect) {
 // ============================================================
 const PEDAGO = {
   E: 9, R: 1000, C: 100e-6, tau: 0.1,
-  dureeAnim: 5, // 5 secondes pour bien voir
-  enCours: false, mode: null, t: 0, Uc: 0, dernierTs: 0, rafId: null,
-  electrons: [], particulesActives: true,
-  _deltaFactor: 1
+  dureeAnim: 5, // 5 secondes pour bien voir l'animation
+  enCours: false, 
+  mode: null, 
+  t: 0, 
+  Uc: 0, 
+  dernierTs: 0, 
+  rafId: null,
+  electrons: [], 
+  particulesActives: true,
+  _deltaFactor: 1,
+  interrupteurFerme: false // ✅ NOUVEAU : état de l'interrupteur
 };
 
 const canvasPedago = document.getElementById('canvasPedago');
@@ -3877,13 +3884,12 @@ const ctxPedago = canvasPedago ? canvasPedago.getContext('2d') : null;
 const PW = canvasPedago ? canvasPedago.width : 800;
 const PH = canvasPedago ? canvasPedago.height : 300;
 
-// ✅ NOUVEAU CIRCUIT PROPRE ET CENTRÉ
+// Coordonnées du circuit
 const CIRCUIT = {
   pile:       { x: 100, y: 150, w: 50, h: 70 },
   resistance: { x: 400, y: 60,  w: 120, h: 30 },
   condo:      { x: 700, y: 150, w: 60, h: 70 },
   interrupteur:{ x: 400, y: 240, w: 80, h: 20 },
-  // Fils (chemins)
   filGaucheH: { x1: 100, y1: 60,  x2: 100, y2: 115 },
   filHaut1:   { x1: 100, y1: 60,  x2: 340, y2: 60  },
   filHaut2:   { x1: 460, y1: 60,  x2: 700, y2: 60  },
@@ -3923,7 +3929,7 @@ function positionElectron(prog) {
 function dessinerPedago() {
   if (!ctxPedago) return;
   ctxPedago.clearRect(0, 0, PW, PH);
-  ctxPedago.fillStyle = '#0a1128'; // Fond bleu très sombre
+  ctxPedago.fillStyle = '#0a1128';
   ctxPedago.fillRect(0, 0, PW, PH);
 
   // Grille
@@ -3962,14 +3968,12 @@ function dessinerPedago() {
   const armH = c.y - 20, armB = c.y + 20, armW = 40;
   const ratio = PEDAGO.Uc / PEDAGO.E;
 
-  // Zone de charge (remplissage)
   const grad = ctxPedago.createLinearGradient(0, armH, 0, armB);
   grad.addColorStop(0, `rgba(76,175,80,${0.1 + 0.6 * ratio})`);
   grad.addColorStop(1, `rgba(244,67,54,${0.1 + 0.6 * ratio})`);
   ctxPedago.fillStyle = grad;
   ctxPedago.fillRect(c.x - armW/2, armH, armW, armB - armH);
 
-  // Armatures
   ctxPedago.strokeStyle = '#4caf50'; ctxPedago.lineWidth = 4; ctxPedago.beginPath(); ctxPedago.moveTo(c.x - armW/2, armH); ctxPedago.lineTo(c.x + armW/2, armH); ctxPedago.stroke();
   ctxPedago.strokeStyle = '#f44336'; ctxPedago.beginPath(); ctxPedago.moveTo(c.x - armW/2, armB); ctxPedago.lineTo(c.x + armW/2, armB); ctxPedago.stroke();
   ctxPedago.fillStyle = '#4caf50'; ctxPedago.font = 'bold 12px Arial'; ctxPedago.fillText('+ + +', c.x, armH - 8);
@@ -3979,7 +3983,7 @@ function dessinerPedago() {
   // --- INTERRUPTEUR ---
   const k = CIRCUIT.interrupteur;
   ctxPedago.strokeStyle = '#4fc3f7'; ctxPedago.lineWidth = 3;
-  if (PEDAGO.mode === 'charge') {
+  if (PEDAGO.interrupteurFerme) {
     ctxPedago.beginPath(); ctxPedago.moveTo(k.x - k.w/2, k.y); ctxPedago.lineTo(k.x + k.w/2, k.y); ctxPedago.stroke();
     ctxPedago.fillStyle = '#4caf50';
   } else {
@@ -3988,7 +3992,8 @@ function dessinerPedago() {
   }
   ctxPedago.fillStyle = '#4fc3f7'; ctxPedago.beginPath(); ctxPedago.arc(k.x - k.w/2, k.y, 4, 0, Math.PI*2); ctxPedago.fill();
   ctxPedago.beginPath(); ctxPedago.arc(k.x + k.w/2, k.y, 4, 0, Math.PI*2); ctxPedago.fill();
-  ctxPedago.fillStyle = '#fff'; ctxPedago.font = 'bold 10px Arial'; ctxPedago.fillText(PEDAGO.mode === 'charge' ? 'K fermé' : 'K ouvert', k.x, k.y + 25);
+  ctxPedago.fillStyle = '#fff'; ctxPedago.font = 'bold 10px Arial'; 
+  ctxPedago.fillText(PEDAGO.interrupteurFerme ? 'K fermé' : 'K ouvert', k.x, k.y + 25);
 
   // --- ÉLECTRONS ---
   if (PEDAGO.mode && PEDAGO.particulesActives) {
@@ -3997,7 +4002,6 @@ function dessinerPedago() {
       e.progression = (e.progression + vitesse * PEDAGO._deltaFactor + 1) % 1;
       const pos = positionElectron(e.progression);
       
-      // Halo de l'électron
       const grd = ctxPedago.createRadialGradient(pos.x, pos.y, 0, pos.x, pos.y, 15);
       grd.addColorStop(0, 'rgba(255,235,59,1)');
       grd.addColorStop(0.5, 'rgba(255,235,59,0.6)');
@@ -4005,7 +4009,6 @@ function dessinerPedago() {
       ctxPedago.fillStyle = grd;
       ctxPedago.beginPath(); ctxPedago.arc(pos.x, pos.y, 15, 0, Math.PI*2); ctxPedago.fill();
       
-      // Corps de l'électron
       ctxPedago.fillStyle = '#ffeb3b';
       ctxPedago.beginPath(); ctxPedago.arc(pos.x, pos.y, 6, 0, Math.PI*2); ctxPedago.fill();
     });
@@ -4014,6 +4017,7 @@ function dessinerPedago() {
   // --- TEXTE U_C ---
   ctxPedago.fillStyle = '#fff'; ctxPedago.font = 'bold 20px Courier New'; ctxPedago.textAlign = 'center';
   ctxPedago.fillText(`U_C = ${PEDAGO.Uc.toFixed(2)} V`, PW/2, PH - 20);
+  ctxPedago.textAlign = 'start';
 }
 
 function animerPedago(ts) {
@@ -4039,15 +4043,47 @@ function animerPedago(ts) {
     document.getElementById('btnPedagoStop').disabled = true;
     document.getElementById('btnPedagoCharge').disabled = false;
     document.getElementById('btnPedagoDecharge').disabled = false;
+    document.getElementById('btnPedagoInter').disabled = false;
     jouerSon('valide');
     return;
   }
   PEDAGO.rafId = requestAnimationFrame(animerPedago);
 }
 
+// ✅ Nouvelle fonction pour l'interrupteur
+function toggleInterrupteurPedago() {
+  if (PEDAGO.enCours) {
+    alert("⏹️ Arrêtez l'animation avant de manipuler l'interrupteur.");
+    return;
+  }
+  PEDAGO.interrupteurFerme = !PEDAGO.interrupteurFerme;
+  
+  const btn = document.getElementById('btnPedagoInter');
+  if (PEDAGO.interrupteurFerme) {
+    btn.innerHTML = '🔘 Ouvrir l\\'interrupteur (K)';
+    btn.style.background = '#4caf50'; // Vert quand fermé
+  } else {
+    btn.innerHTML = '🔘 Fermer l\\'interrupteur (K)';
+    btn.style.background = '#d9534f'; // Rouge quand ouvert
+  }
+  
+  jouerSon('connect');
+  dessinerPedago();
+}
+
 function lancerAnimPedago(mode) {
   if (PEDAGO.enCours) return;
-  
+
+  // ✅ VÉRIFICATION DE L'INTERRUPTEUR AVANT LANCEMENT
+  if (mode === 'charge' && !PEDAGO.interrupteurFerme) {
+    alert("⚠️ Pour charger le condensateur, il faut d'abord FERMER l'interrupteur K !");
+    return;
+  }
+  if (mode === 'decharge' && PEDAGO.interrupteurFerme) {
+    alert("⚠️ Pour décharger le condensateur, il faut d'abord OUVRIR l'interrupteur K !");
+    return;
+  }
+
   document.querySelector('.anim-pedago-zone').scrollIntoView({ behavior: 'smooth', block: 'center' });
 
   setTimeout(() => {
@@ -4059,6 +4095,7 @@ function lancerAnimPedago(mode) {
     document.getElementById('btnPedagoStop').disabled = false;
     document.getElementById('btnPedagoCharge').disabled = true;
     document.getElementById('btnPedagoDecharge').disabled = true;
+    document.getElementById('btnPedagoInter').disabled = true; // On bloque l'inter pendant l'anim
     jouerSon('connect');
     PEDAGO.rafId = requestAnimationFrame(animerPedago);
   }, 300);
@@ -4070,12 +4107,21 @@ function arreterAnimPedago() {
   document.getElementById('btnPedagoStop').disabled = true;
   document.getElementById('btnPedagoCharge').disabled = false;
   document.getElementById('btnPedagoDecharge').disabled = false;
+  document.getElementById('btnPedagoInter').disabled = false;
   dessinerPedago();
 }
 
 function resetAnimPedago() {
   arreterAnimPedago();
   PEDAGO.mode = null; PEDAGO.t = 0; PEDAGO.Uc = 0; PEDAGO.electrons = [];
+  PEDAGO.interrupteurFerme = false; // ✅ On remet l'interrupteur ouvert
+  
+  const btn = document.getElementById('btnPedagoInter');
+  if (btn) {
+    btn.innerHTML = '🔘 Fermer l\\'interrupteur (K)';
+    btn.style.background = '#d9534f';
+  }
+
   document.getElementById('pedagoChrono').textContent = '0.00 s';
   document.getElementById('pedagoProgression').style.width = '0%';
   document.getElementById('pedagoPourcentage').textContent = '0 %';
@@ -4085,6 +4131,14 @@ function resetAnimPedago() {
 function initAnimPedago() {
   if (!ctxPedago) return;
   PEDAGO.mode = null; PEDAGO.t = 0; PEDAGO.Uc = 0;
+  PEDAGO.interrupteurFerme = false;
+  
+  const btn = document.getElementById('btnPedagoInter');
+  if (btn) {
+    btn.innerHTML = '🔘 Fermer l\\'interrupteur (K)';
+    btn.style.background = '#d9534f';
+  }
+  
   dessinerPedago();
 }
 
