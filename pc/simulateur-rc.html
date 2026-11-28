@@ -372,6 +372,180 @@
   .courbe-duo-item:last-child .recap-courbe {
     border-color: #e91e63;
   }
+  /* ===== ANIMATION PÉDAGOGIQUE CHARGE/DÉCHARGE ===== */
+.anim-pedago-zone {
+  background: linear-gradient(135deg, #0d1b2a 0%, #1a2332 100%);
+  border: 2px solid #4fc3f7;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.anim-pedago-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.anim-pedago-header h4 {
+  font-family: var(--serif);
+  font-size: 18px;
+  color: #4fc3f7;
+  margin: 0;
+}
+
+.anim-pedago-chrono {
+  font-family: 'Courier New', monospace;
+  font-size: 20px;
+  font-weight: 800;
+  color: #ffeb3b;
+  background: rgba(0,0,0,0.4);
+  padding: 6px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,235,59,0.4);
+  min-width: 140px;
+  text-align: center;
+}
+
+.anim-pedago-chrono .label {
+  font-size: 11px;
+  color: #aaa;
+  display: block;
+  font-family: var(--sans);
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.anim-pedago-canvas-wrap {
+  background: #000;
+  border-radius: 10px;
+  padding: 8px;
+  margin-bottom: 15px;
+  position: relative;
+}
+
+.anim-pedago-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.anim-pedago-controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 15px;
+}
+
+.anim-pedago-controls button {
+  padding: 12px 22px;
+  border-radius: 8px;
+  border: none;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.anim-pedago-controls button:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.anim-pedago-controls button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-pedago-charge {
+  background: linear-gradient(135deg, #4caf50, #66bb6a);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(76,175,80,0.4);
+}
+
+.btn-pedago-decharge {
+  background: linear-gradient(135deg, #ff9800, #f57c00);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(255,152,0,0.4);
+}
+
+.btn-pedago-stop {
+  background: linear-gradient(135deg, #d9534f, #b71c1c);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(217,83,79,0.4);
+}
+
+.btn-pedago-reset {
+  background: #5B6472;
+  color: #fff;
+}
+
+.anim-pedago-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.legend-item-pedago {
+  background: rgba(255,255,255,0.05);
+  border-left: 3px solid #4fc3f7;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: #ccc;
+  line-height: 1.4;
+}
+
+.legend-item-pedago strong { color: #4fc3f7; }
+
+.legend-item-pedago.charge { border-left-color: #4caf50; }
+.legend-item-pedago.charge strong { color: #4caf50; }
+.legend-item-pedago.decharge { border-left-color: #ff9800; }
+.legend-item-pedago.decharge strong { color: #ff9800; }
+
+/* Barre de progression pédagogique */
+.anim-pedago-progress {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: #aaa;
+}
+
+.anim-pedago-progress .barre {
+  flex: 1;
+  height: 8px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.anim-pedago-progress .remplissage {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #4fc3f7, #4caf50);
+  transition: width 0.1s linear;
+  border-radius: 4px;
+}
+
+.anim-pedago-progress .pourcentage {
+  font-family: 'Courier New', monospace;
+  font-weight: 800;
+  color: #4fc3f7;
+  min-width: 45px;
+  text-align: right;
+}
 </style>
 <!-- 📱 Redirection automatique vers la version mobile -->
 <script>
@@ -907,6 +1081,53 @@
             </div>
           </div>
         </div>
+        <!-- 🎬 ANIMATION PÉDAGOGIQUE INTERACTIVE -->
+<div class="anim-pedago-zone">
+  <div class="anim-pedago-header">
+    <h4>🎬 Animation pédagogique — Circuit RC en action</h4>
+    <div class="anim-pedago-chrono">
+      <span class="label">TEMPS</span>
+      <span id="pedagoChrono">0.00 s</span>
+    </div>
+  </div>
+
+  <div class="anim-pedago-canvas-wrap">
+    <canvas id="canvasPedago" width="800" height="380"></canvas>
+  </div>
+
+  <div class="anim-pedago-controls">
+    <button class="btn-pedago-charge" id="btnPedagoCharge" onclick="lancerAnimPedago('charge')">
+      🔋 Lancer la CHARGE
+    </button>
+    <button class="btn-pedago-decharge" id="btnPedagoDecharge" onclick="lancerAnimPedago('decharge')">
+      ⚡ Lancer la DÉCHARGE
+    </button>
+    <button class="btn-pedago-stop" id="btnPedagoStop" onclick="arreterAnimPedago()" disabled>
+      ⏹️ Arrêter
+    </button>
+    <button class="btn-pedago-reset" onclick="resetAnimPedago()">
+      ↺ Réinitialiser
+    </button>
+  </div>
+
+  <div class="anim-pedago-progress">
+    <span>Progression :</span>
+    <div class="barre"><div class="remplissage" id="pedagoProgression"></div></div>
+    <span class="pourcentage" id="pedagoPourcentage">0 %</span>
+  </div>
+
+  <div class="anim-pedago-legend">
+    <div class="legend-item-pedago">
+      🟡 <strong>Électrons</strong> : circulent du − vers le + à l'extérieur du générateur
+    </div>
+    <div class="legend-item-pedago charge">
+      🔋 <strong>Charge</strong> : K fermé → les électrons s'accumulent sur l'armature du bas
+    </div>
+    <div class="legend-item-pedago decharge">
+      ⚡ <strong>Décharge</strong> : K ouvert → les électrons quittent l'armature, U_C descend
+    </div>
+  </div>
+</div>
 
         <div class="courbe-controls">
           <button class="btn-courbe charge" onclick="animerCourbe('charge')">
@@ -1484,16 +1705,22 @@ function ajouterComposant(type) {
 }
 
 function ajouterFil() {
-  const cx = W / 2 + (Math.random() - 0.5) * 250;
-  const cy = H / 2 + (Math.random() - 0.5) * 150;
-  const longueur = 200;
-  const angle = Math.random() * Math.PI;
+  // ✅ Les fils apparaissent en bas du canvas, alignés horizontalement
+  const margeBas = 80;           // distance depuis le bas du canvas
+  const longueur = 160;          // longueur du fil
+  const espacement = 40;         // espacement entre les fils
+  const indexFil = montage.fils.length;
+  
+  // Position horizontale : centrée, avec décalage pour chaque nouveau fil
+  const cx = W / 2 + (indexFil - 1.5) * (longueur + espacement);
+  const cy = H - margeBas;
+  
   const fil = {
     id: 'f' + montage.prochainIdFil++,
-    x1: cx - Math.cos(angle) * longueur / 2,
-    y1: cy - Math.sin(angle) * longueur / 2,
-    x2: cx + Math.cos(angle) * longueur / 2,
-    y2: cy + Math.sin(angle) * longueur / 2,
+    x1: cx - longueur / 2,
+    y1: cy,
+    x2: cx + longueur / 2,
+    y2: cy,
     de: null, vers: null
   };
   montage.fils.push(fil);
@@ -3561,6 +3788,397 @@ if (!CanvasRenderingContext2D.prototype.roundRect) {
       document.body.classList.add('auth-ok');
     }
   });
+  // ============================================================
+//  🎬 ANIMATION PÉDAGOGIQUE — CHARGE / DÉCHARGE
+// ============================================================
+const PEDAGO = {
+  E: 9,             // Tension de la pile (V)
+  R: 1000,          // Résistance (Ω)
+  C: 100e-6,        // Condensateur (F)
+  tau: 0.1,         // Constante de temps = R*C = 0.1 s
+  dureeAnim: 4,     // Durée totale de l'animation (s) ≈ 4τ
+  enCours: false,
+  mode: null,       // 'charge' ou 'decharge'
+  t: 0,             // Temps écoulé (s)
+  Uc: 0,            // Tension aux bornes du condensateur (V)
+  dernierTs: 0,
+  rafId: null,
+  electrons: [],    // Particules animées
+  particulesActives: true
+};
+
+const canvasPedago = document.getElementById('canvasPedago');
+const ctxPedago = canvasPedago ? canvasPedago.getContext('2d') : null;
+const PW = canvasPedago ? canvasPedago.width : 800;
+const PH = canvasPedago ? canvasPedago.height : 380;
+
+// Positions des éléments du circuit (en coordonnées canvas)
+const CIRCUIT = {
+  pile:      { x: 80,  y: 190, w: 60, h: 80 },
+  resistance:{ x: 400, y: 80,  w: 120, h: 40 },
+  condo:     { x: 700, y: 190, w: 80, h: 80 },
+  interrupteur: { x: 400, y: 300, w: 100, h: 40 },
+  // Chemins des fils (segments)
+  filHaut:   { x1: 140, y1: 80,  x2: 340, y2: 80  },
+  filHaut2:  { x1: 460, y1: 80,  x2: 660, y2: 80  },
+  filDroite: { x1: 740, y1: 80,  x2: 740, y2: 150 },
+  filDroiteB:{ x1: 740, y1: 230, x2: 740, y2: 300 },
+  filBas:    { x1: 660, y1: 300, x2: 460, y2: 300 },
+  filBas2:   { x1: 340, y1: 300, x2: 140, y2: 300 },
+  filGauche: { x1: 110, y1: 300, x2: 110, y2: 230 },
+  filGaucheH:{ x1: 110, y1: 150, x2: 110, y2: 80  }
+};
+
+// Initialisation des électrons (positions le long du circuit)
+function initElectronsPedago() {
+  PEDAGO.electrons = [];
+  const nbElectrons = 12;
+  for (let i = 0; i < nbElectrons; i++) {
+    PEDAGO.electrons.push({
+      progression: i / nbElectrons, // 0 à 1 sur le tour complet
+      offset: Math.random() * 0.02
+    });
+  }
+}
+
+// Calcule la position (x,y) d'un électron sur le circuit en fonction de sa progression (0→1)
+function positionElectron(prog) {
+  // Le circuit est un rectangle avec des coins. On parcourt le chemin dans le sens horaire.
+  // Longueur totale ≈ 2*(largeur + hauteur)
+  const segments = [
+    { ...CIRCUIT.filHaut,    len: Math.hypot(CIRCUIT.filHaut.x2-CIRCUIT.filHaut.x1, CIRCUIT.filHaut.y2-CIRCUIT.filHaut.y1) },
+    { ...CIRCUIT.filHaut2,   len: Math.hypot(CIRCUIT.filHaut2.x2-CIRCUIT.filHaut2.x1, CIRCUIT.filHaut2.y2-CIRCUIT.filHaut2.y1) },
+    { ...CIRCUIT.filDroite,  len: Math.hypot(CIRCUIT.filDroite.x2-CIRCUIT.filDroite.x1, CIRCUIT.filDroite.y2-CIRCUIT.filDroite.y1) },
+    { ...CIRCUIT.filDroiteB, len: Math.hypot(CIRCUIT.filDroiteB.x2-CIRCUIT.filDroiteB.x1, CIRCUIT.filDroiteB.y2-CIRCUIT.filDroiteB.y1) },
+    { ...CIRCUIT.filBas,     len: Math.hypot(CIRCUIT.filBas.x2-CIRCUIT.filBas.x1, CIRCUIT.filBas.y2-CIRCUIT.filBas.y1) },
+    { ...CIRCUIT.filBas2,    len: Math.hypot(CIRCUIT.filBas2.x2-CIRCUIT.filBas2.x1, CIRCUIT.filBas2.y2-CIRCUIT.filBas2.y1) },
+    { ...CIRCUIT.filGauche,  len: Math.hypot(CIRCUIT.filGauche.x2-CIRCUIT.filGauche.x1, CIRCUIT.filGauche.y2-CIRCUIT.filGauche.y1) },
+    { ...CIRCUIT.filGaucheH, len: Math.hypot(CIRCUIT.filGaucheH.x2-CIRCUIT.filGaucheH.x1, CIRCUIT.filGaucheH.y2-CIRCUIT.filGaucheH.y1) }
+  ];
+  const totalLen = segments.reduce((s, seg) => s + seg.len, 0);
+  let cible = prog * totalLen;
+  for (const seg of segments) {
+    if (cible <= seg.len) {
+      const ratio = cible / seg.len;
+      return {
+        x: seg.x1 + (seg.x2 - seg.x1) * ratio,
+        y: seg.y1 + (seg.y2 - seg.y1) * ratio
+      };
+    }
+    cible -= seg.len;
+  }
+  return { x: segments[0].x1, y: segments[0].y1 };
+}
+
+// Dessin de l'animation pédagogique
+function dessinerPedago() {
+  if (!ctxPedago) return;
+  ctxPedago.clearRect(0, 0, PW, PH);
+  ctxPedago.fillStyle = '#050a14';
+  ctxPedago.fillRect(0, 0, PW, PH);
+
+  // Grille de fond
+  ctxPedago.strokeStyle = 'rgba(79,195,247,0.05)';
+  ctxPedago.lineWidth = 1;
+  for (let x = 0; x < PW; x += 40) {
+    ctxPedago.beginPath(); ctxPedago.moveTo(x, 0); ctxPedago.lineTo(x, PH); ctxPedago.stroke();
+  }
+  for (let y = 0; y < PH; y += 40) {
+    ctxPedago.beginPath(); ctxPedago.moveTo(0, y); ctxPedago.lineTo(PW, y); ctxPedago.stroke();
+  }
+
+  // --- Fils du circuit ---
+  ctxPedago.strokeStyle = '#4fc3f7';
+  ctxPedago.lineWidth = 4;
+  ctxPedago.lineCap = 'round';
+  ctxPedago.lineJoin = 'round';
+  const tracerFil = (s) => {
+    ctxPedago.beginPath();
+    ctxPedago.moveTo(s.x1, s.y1);
+    ctxPedago.lineTo(s.x2, s.y2);
+    ctxPedago.stroke();
+  };
+  tracerFil(CIRCUIT.filHaut);
+  tracerFil(CIRCUIT.filHaut2);
+  tracerFil(CIRCUIT.filDroite);
+  tracerFil(CIRCUIT.filDroiteB);
+  tracerFil(CIRCUIT.filBas);
+  tracerFil(CIRCUIT.filBas2);
+  tracerFil(CIRCUIT.filGauche);
+  tracerFil(CIRCUIT.filGaucheH);
+
+  // --- Pile (générateur) ---
+  const p = CIRCUIT.pile;
+  ctxPedago.fillStyle = '#0d47a1';
+  ctxPedago.strokeStyle = '#4fc3f7';
+  ctxPedago.lineWidth = 3;
+  ctxPedago.beginPath();
+  ctxPedago.roundRect(p.x - p.w/2, p.y - p.h/2, p.w, p.h, 8);
+  ctxPedago.fill();
+  ctxPedago.stroke();
+  // Bornes + et -
+  ctxPedago.fillStyle = '#4caf50';
+  ctxPedago.font = 'bold 20px Arial';
+  ctxPedago.textAlign = 'center';
+  ctxPedago.fillText('+', p.x, p.y - 8);
+  ctxPedago.fillStyle = '#f44336';
+  ctxPedago.fillText('−', p.x, p.y + 28);
+  ctxPedago.fillStyle = '#fff';
+  ctxPedago.font = 'bold 11px Arial';
+  ctxPedago.fillText('E = 9 V', p.x, p.y + 50);
+
+  // --- Résistance ---
+  const r = CIRCUIT.resistance;
+  ctxPedago.fillStyle = '#fff';
+  ctxPedago.strokeStyle = '#ffd54f';
+  ctxPedago.lineWidth = 3;
+  ctxPedago.beginPath();
+  ctxPedago.roundRect(r.x - r.w/2, r.y - r.h/2, r.w, r.h, 6);
+  ctxPedago.fill();
+  ctxPedago.stroke();
+  // Zigzag
+  ctxPedago.strokeStyle = '#ffd54f';
+  ctxPedago.lineWidth = 2;
+  ctxPedago.beginPath();
+  const zigW = r.w - 20;
+  const zigY = r.y;
+  const startX = r.x - zigW/2;
+  ctxPedago.moveTo(startX, zigY);
+  for (let i = 0; i < 6; i++) {
+    ctxPedago.lineTo(startX + (i+0.5) * zigW/6, zigY + (i % 2 === 0 ? -12 : 12));
+  }
+  ctxPedago.lineTo(r.x + zigW/2, zigY);
+  ctxPedago.stroke();
+  ctxPedago.fillStyle = '#ffd54f';
+  ctxPedago.font = 'bold 11px Arial';
+  ctxPedago.fillText('R = 1 kΩ', r.x, r.y - 18);
+
+  // --- Condensateur (avec remplissage) ---
+  const c = CIRCUIT.condo;
+  const armatureHaut = c.y - 25;
+  const armatureBas = c.y + 25;
+  const armatureW = 50;
+  const remplissageRatio = PEDAGO.Uc / PEDAGO.E; // 0 à 1
+
+  // Armature du haut (fixe, chargée +)
+  ctxPedago.strokeStyle = '#4caf50';
+  ctxPedago.lineWidth = 5;
+  ctxPedago.beginPath();
+  ctxPedago.moveTo(c.x - armatureW/2, armatureHaut);
+  ctxPedago.lineTo(c.x + armatureW/2, armatureHaut);
+  ctxPedago.stroke();
+
+  // Armature du bas (fixe, chargée −)
+  ctxPedago.strokeStyle = '#f44336';
+  ctxPedago.beginPath();
+  ctxPedago.moveTo(c.x - armatureW/2, armatureBas);
+  ctxPedago.lineTo(c.x + armatureW/2, armatureBas);
+  ctxPedago.stroke();
+
+  // Zone de remplissage entre les armatures (représente la charge stockée)
+  const grad = ctxPedago.createLinearGradient(0, armatureHaut, 0, armatureBas);
+  grad.addColorStop(0, `rgba(76,175,80,${0.15 + 0.5 * remplissageRatio})`);
+  grad.addColorStop(1, `rgba(244,67,54,${0.15 + 0.5 * remplissageRatio})`);
+  ctxPedago.fillStyle = grad;
+  ctxPedago.fillRect(c.x - armatureW/2, armatureHaut, armatureW, armatureBas - armatureHaut);
+
+  // Bordure du condensateur
+  ctxPedago.strokeStyle = 'rgba(255,255,255,0.3)';
+  ctxPedago.lineWidth = 1;
+  ctxPedago.strokeRect(c.x - armatureW/2, armatureHaut, armatureW, armatureBas - armatureHaut);
+
+  // Étiquette C
+  ctxPedago.fillStyle = '#4fc3f7';
+  ctxPedago.font = 'bold 12px Arial';
+  ctxPedago.fillText('C = 100 µF', c.x, c.y + 55);
+
+  // Petits signes + et − sur les armatures
+  ctxPedago.fillStyle = '#4caf50';
+  ctxPedago.font = 'bold 14px Arial';
+  ctxPedago.fillText('+ + + +', c.x, armatureHaut - 8);
+  ctxPedago.fillStyle = '#f44336';
+  ctxPedago.fillText('− − − −', c.x, armatureBas + 18);
+
+  // --- Interrupteur ---
+  const k = CIRCUIT.interrupteur;
+  ctxPedago.strokeStyle = '#4fc3f7';
+  ctxPedago.lineWidth = 4;
+  if (PEDAGO.mode === 'charge') {
+    // Fermé : trait droit
+    ctxPedago.beginPath();
+    ctxPedago.moveTo(k.x - k.w/2, k.y);
+    ctxPedago.lineTo(k.x + k.w/2, k.y);
+    ctxPedago.stroke();
+    ctxPedago.fillStyle = '#4caf50';
+  } else {
+    // Ouvert : trait incliné
+    ctxPedago.beginPath();
+    ctxPedago.moveTo(k.x - k.w/2, k.y);
+    ctxPedago.lineTo(k.x + k.w/2 - 15, k.y - 25);
+    ctxPedago.stroke();
+    ctxPedago.fillStyle = '#ff9800';
+  }
+  // Points de connexion
+  ctxPedago.fillStyle = '#4fc3f7';
+  ctxPedago.beginPath(); ctxPedago.arc(k.x - k.w/2, k.y, 5, 0, Math.PI*2); ctxPedago.fill();
+  ctxPedago.beginPath(); ctxPedago.arc(k.x + k.w/2, k.y, 5, 0, Math.PI*2); ctxPedago.fill();
+  ctxPedago.fillStyle = '#fff';
+  ctxPedago.font = 'bold 11px Arial';
+  ctxPedago.fillText(PEDAGO.mode === 'charge' ? 'K fermé' : 'K ouvert', k.x, k.y + 30);
+
+  // --- Électrons animés ---
+  if (PEDAGO.mode && PEDAGO.particulesActives) {
+    const vitesse = PEDAGO.mode === 'charge' ? 0.003 : -0.003;
+    PEDAGO.electrons.forEach(e => {
+      let prog = (e.progression + vitesse * PEDAGO._deltaFactor + 1) % 1;
+      e.progression = prog;
+      const pos = positionElectron(prog);
+      // Halo
+      const grd = ctxPedago.createRadialGradient(pos.x, pos.y, 0, pos.x, pos.y, 12);
+      grd.addColorStop(0, 'rgba(255,235,59,0.9)');
+      grd.addColorStop(1, 'rgba(255,235,59,0)');
+      ctxPedago.fillStyle = grd;
+      ctxPedago.beginPath();
+      ctxPedago.arc(pos.x, pos.y, 12, 0, Math.PI*2);
+      ctxPedago.fill();
+      // Cœur
+      ctxPedago.fillStyle = '#ffeb3b';
+      ctxPedago.beginPath();
+      ctxPedago.arc(pos.x, pos.y, 4, 0, Math.PI*2);
+      ctxPedago.fill();
+    });
+  }
+
+  // --- Flèche du sens du courant ---
+  if (PEDAGO.mode && PEDAGO.particulesActives) {
+    const flecheX = CIRCUIT.filHaut.x1 + (CIRCUIT.filHaut.x2 - CIRCUIT.filHaut.x1) * 0.5;
+    const flecheY = CIRCUIT.filHaut.y1 - 22;
+    ctxPedago.fillStyle = PEDAGO.mode === 'charge' ? '#4caf50' : '#ff9800';
+    ctxPedago.font = 'bold 13px Arial';
+    ctxPedago.fillText(PEDAGO.mode === 'charge' ? '→ sens du courant (charge) I →' : '← sens du courant (décharge) ←', flecheX, flecheY);
+  }
+
+  // --- Affichage U_C en gros ---
+  ctxPedago.fillStyle = '#fff';
+  ctxPedago.font = 'bold 22px Courier New';
+  ctxPedago.textAlign = 'center';
+  ctxPedago.fillText(`U_C = ${PEDAGO.Uc.toFixed(2)} V`, PW/2, 340);
+
+  // --- Indicateur τ ---
+  ctxPedago.fillStyle = '#ffeb3b';
+  ctxPedago.font = 'bold 12px Arial';
+  const texteTau = PEDAGO.mode === 'charge'
+    ? `τ = ${PEDAGO.tau.toFixed(2)} s → 63 % = ${(PEDAGO.E*0.63).toFixed(2)} V`
+    : `τ = ${PEDAGO.tau.toFixed(2)} s → 37 % = ${(PEDAGO.E*0.37).toFixed(2)} V`;
+  ctxPedago.fillText(texteTau, PW/2, 365);
+
+  // Restaurer l'alignement par défaut
+  ctxPedago.textAlign = 'start';
+}
+
+// Boucle d'animation
+function animerPedago(ts) {
+  if (!PEDAGO.enCours) return;
+  if (!PEDAGO.dernierTs) PEDAGO.dernierTs = ts;
+  const dt = Math.min((ts - PEDAGO.dernierTs) / 1000, 0.05); // secondes, plafonné
+  PEDAGO.dernierTs = ts;
+  PEDAGO._deltaFactor = dt * 60; // facteur pour la vitesse des électrons
+  PEDAGO.t += dt;
+
+  // Calcul de U_C selon le mode
+  if (PEDAGO.mode === 'charge') {
+    // U_C = E(1 - exp(-t/τ))
+    PEDAGO.Uc = PEDAGO.E * (1 - Math.exp(-PEDAGO.t / PEDAGO.tau));
+  } else if (PEDAGO.mode === 'decharge') {
+    // U_C = E * exp(-t/τ)
+    PEDAGO.Uc = PEDAGO.E * Math.exp(-PEDAGO.t / PEDAGO.tau);
+  }
+
+  // Mise à jour chrono
+  const chronoEl = document.getElementById('pedagoChrono');
+  if (chronoEl) chronoEl.textContent = PEDAGO.t.toFixed(2) + ' s';
+
+  // Mise à jour barre de progression (t / dureeAnim, max 100%)
+  const prog = Math.min(PEDAGO.t / PEDAGO.dureeAnim, 1);
+  const progEl = document.getElementById('pedagoProgression');
+  const pctEl = document.getElementById('pedagoPourcentage');
+  if (progEl) progEl.style.width = (prog * 100) + '%';
+  if (pctEl) pctEl.textContent = Math.round(prog * 100) + ' %';
+
+  dessinerPedago();
+
+  // Fin de l'animation
+  if (PEDAGO.t >= PEDAGO.dureeAnim) {
+    PEDAGO.particulesActives = false;
+    PEDAGO.enCours = false;
+    document.getElementById('btnPedagoStop').disabled = true;
+    document.getElementById('btnPedagoCharge').disabled = false;
+    document.getElementById('btnPedagoDecharge').disabled = false;
+    jouerSon('valide');
+    return;
+  }
+  PEDAGO.rafId = requestAnimationFrame(animerPedago);
+}
+
+// Lancement de l'animation
+function lancerAnimPedago(mode) {
+  if (PEDAGO.enCours) return;
+  PEDAGO.mode = mode;
+  PEDAGO.t = 0;
+  PEDAGO.dernierTs = 0;
+  PEDAGO.Uc = (mode === 'charge') ? 0 : PEDAGO.E;
+  PEDAGO.enCours = true;
+  PEDAGO.particulesActives = true;
+  initElectronsPedago();
+  document.getElementById('btnPedagoStop').disabled = false;
+  document.getElementById('btnPedagoCharge').disabled = true;
+  document.getElementById('btnPedagoDecharge').disabled = true;
+  jouerSon('connect');
+  PEDAGO.rafId = requestAnimationFrame(animerPedago);
+}
+
+function arreterAnimPedago() {
+  PEDAGO.enCours = false;
+  PEDAGO.particulesActives = false;
+  if (PEDAGO.rafId) cancelAnimationFrame(PEDAGO.rafId);
+  document.getElementById('btnPedagoStop').disabled = true;
+  document.getElementById('btnPedagoCharge').disabled = false;
+  document.getElementById('btnPedagoDecharge').disabled = false;
+  dessinerPedago();
+}
+
+function resetAnimPedago() {
+  arreterAnimPedago();
+  PEDAGO.mode = null;
+  PEDAGO.t = 0;
+  PEDAGO.Uc = 0;
+  PEDAGO.electrons = [];
+  document.getElementById('pedagoChrono').textContent = '0.00 s';
+  document.getElementById('pedagoProgression').style.width = '0%';
+  document.getElementById('pedagoPourcentage').textContent = '0 %';
+  dessinerPedago();
+}
+
+// Dessin initial (au chargement de l'onglet)
+function initAnimPedago() {
+  if (!ctxPedago) return;
+  // Dessin d'un circuit "au repos" (K ouvert)
+  PEDAGO.mode = null;
+  PEDAGO.t = 0;
+  PEDAGO.Uc = 0;
+  dessinerPedago();
+}
+
+// Initialiser l'animation quand on ouvre l'onglet "charge"
+const _ancienChangerSousOnglet = changerSousOnglet;
+changerSousOnglet = function(nom) {
+  _ancienChangerSousOnglet(nom);
+  if (nom === 'charge') {
+    setTimeout(() => {
+      initAnimPedago();
+    }, 50);
+  }
+};
 </script>
 <script>
   // ✅ Enregistrement du Service Worker (mode hors-ligne)
