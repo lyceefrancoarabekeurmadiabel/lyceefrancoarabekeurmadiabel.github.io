@@ -175,7 +175,7 @@
   position: sticky; 
   top: 90px; 
   align-self: start; 
-}
+ }
 }
   .appareil-zone h4 { font-family: var(--serif); font-size: 14px; margin-bottom: 12px; color: #fff; }
   .oscillo-drag-item { background: rgba(255,255,255,0.15); border: 2px dashed rgba(255,255,255,0.5); border-radius: 10px; padding: 15px 10px; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 6px; }
@@ -2441,15 +2441,19 @@ function updateConnexionsFilsBranchement() {
 }
 
 function ajouterFilBranchement() {
-  // ✅ Position Y à 250 pour être au milieu de l'écran, pas tout en bas
-  const cy = 250; 
-  const longueur = 160;
-  const espacement = 40;
+  // ✅ On place les fils en bas à gauche de la zone du circuit
+  const startX = 150;       // Position X de départ (à gauche, sous la pile)
+  const startY = 450;       // Position Y (assez haute pour être visible)
+  const longueur = 140;     // Longueur de chaque fil
+  const espacement = 20;    // Espace vertical entre chaque fil
   
+  // On décale chaque nouveau fil vers le bas
   const indexFil = branchement.fils.length; 
-  // ✅ Décalage vers la gauche (W/3 au lieu de W/2)
-  const cx = W / 3 + (indexFil - 1.5) * (longueur + espacement);
+  const cy = startY + (indexFil * (longueur/2 + espacement)); 
   
+  // On décale aussi un peu vers la droite pour ne pas se superposer
+  const cx = startX + (indexFil * 20);
+
   const fil = {
     id: 'bf' + branchement.prochainIdFil++,
     x1: cx - longueur / 2,
