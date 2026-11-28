@@ -156,7 +156,12 @@
   .verif-message li::before { position: absolute; left: 0; font-weight: 700; }
   .verif-message li.ok::before { content: '✅'; }
   .verif-message li.ko::before { content: '❌'; }
-  .branchement-layout { display: grid; grid-template-columns: 260px 1fr; gap: 15px; margin-bottom: 20px; }
+  .branchement-layout { 
+  display: grid; 
+  grid-template-columns: 260px 1fr; 
+  gap: 15px; 
+  margin-bottom: 20px; 
+  align-items: start; /* ✅ Empêche l'étirement de la colonne de gauche */
   @media (max-width: 900px) { .branchement-layout { grid-template-columns: 1fr; } }
   .appareil-zone { 
   background: linear-gradient(135deg, #0d47a1 0%, #1976d2 100%); 
@@ -165,12 +170,11 @@
   padding: 15px; 
   text-align: center; 
   color: #fff; 
-  
-  /* ✅ Ajouts pour figer le panneau */
-  position: sticky;
-  top: 90px; /* Reste sous la barre d'étapes */
-  max-height: calc(100vh - 110px); /* Ne dépasse pas l'écran */
-  overflow-y: auto; /* Scroll interne si trop grand */
+  /* ✅ Ajouts pour figer */
+  position: sticky; 
+  top: 90px; 
+  max-height: calc(100vh - 110px); 
+  overflow-y: auto; 
 }
   .appareil-zone h4 { font-family: var(--serif); font-size: 14px; margin-bottom: 12px; color: #fff; }
   .oscillo-drag-item { background: rgba(255,255,255,0.15); border: 2px dashed rgba(255,255,255,0.5); border-radius: 10px; padding: 15px 10px; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 6px; }
@@ -2436,15 +2440,14 @@ function updateConnexionsFilsBranchement() {
 }
 
 function ajouterFilBranchement() {
-  // ✅ Les fils apparaissent dans une zone visible (vers le bas du circuit)
-  const margeBas = 480; // Remonté pour être visible à l'écran
-  const longueur = 140;
-  const espacement = 30;
-  const indexFil = branchement.fils.length;
+  // ✅ FORCE LA POSITION À L'ÉCRAN (y = 350)
+  const cy = 350; 
+  const longueur = 160;
+  const espacement = 40;
   
-  // Position horizontale centrée, décalée pour chaque fil
+  // Vérifiez bien le nom de l'objet ici (branchement ou montageBranchement)
+  const indexFil = branchement.fils.length; 
   const cx = W / 2 + (indexFil - 1.5) * (longueur + espacement);
-  const cy = margeBas;
   
   const fil = {
     id: 'bf' + branchement.prochainIdFil++,
@@ -2454,11 +2457,13 @@ function ajouterFilBranchement() {
     y2: cy,
     de: null, vers: null
   };
+  
   branchement.fils.push(fil);
   branchement.filSelectionne = fil.id;
+  
   updateConnexionsFilsBranchement();
   jouerSon('pose');
-  drawBranchement();
+  drawBranchement(); 
 }
 
 function drawBranchement() {
@@ -4176,6 +4181,12 @@ function animerPedago(ts) {
 // Lancement de l'animation
 function lancerAnimPedago(mode) {
   if (PEDAGO.enCours) return;
+  
+  // ✅ AJOUTEZ CETTE LIGNE
+  document.querySelector('.anim-pedago-zone').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  
+  PEDAGO.mode = mode;
+  PEDAGO.t = 0;
   
   // ✅ Faire défiler la page jusqu'à l'animation
   const zoneAnim = document.querySelector('.anim-pedago-zone');
