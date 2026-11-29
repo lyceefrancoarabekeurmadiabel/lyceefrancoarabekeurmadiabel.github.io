@@ -1172,7 +1172,7 @@
   </div>
 
   <div class="anim-pedago-controls">
-  <button class="btn-pedago-reset" id="btnPedagoInter" onclick="toggleInterrupteurPedago()" style="background: #d9534f; color: white; border: none; font-size: 14px;">
+  <button class="btn-pedago-reset" id="btnPedagoInter" onclick="window.toggleInterrupteurPedago()" style="background: #d9534f; color: white; border: none; font-size: 14px;">
     Fermer l'interrupteur (K)
   </button>
 
@@ -4220,6 +4220,24 @@ changerSousOnglet = function(nom) {
         .catch(err => console.warn('❌ Service worker non enregistré :', err));
     });
   }
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // On attend que la page soit prête pour lier les boutons
+    setTimeout(function() {
+        const btnInter = document.getElementById('btnPedagoInter');
+        if (btnInter) {
+            btnInter.onclick = function() {
+                // On vérifie si la fonction existe (si le script a bien chargé)
+                if (typeof window.toggleInterrupteurPedago === 'function') {
+                    window.toggleInterrupteurPedago();
+                } else {
+                    alert("La fonction d'animation n'est pas chargée. Vérifiez le code JS.");
+                }
+            };
+        }
+    }, 500); // On attend une demi-seconde que tout charge
+});
 </script>
 </body>
 </html>
