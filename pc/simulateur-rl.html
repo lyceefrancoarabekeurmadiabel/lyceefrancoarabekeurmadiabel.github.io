@@ -2704,14 +2704,23 @@ function dessinerCourbeSimple(canvas, p, mode) {
 // ============================================================
 let animCourbeEnCours = null;
 
-function animerCourbe(mode) {
+function animerCourbe(modeDemande) {
   if (animCourbeEnCours) cancelAnimationFrame(animCourbeEnCours);
   const p = getParametres();
   const canvasC = document.getElementById('courbeCharge');
   const canvasD = document.getElementById('courbeDecharge');
   if (!canvasC || !canvasD) return;
 
-  const duree = 4000; // 4s pour 5τ
+  // On remet les courbes statiques sur le graphique qui ne bouge pas
+  if (modeDemande === 'charge') {
+    dessinerCourbeSimple(canvasD, p, 'decharge');
+  } else if (modeDemande === 'decharge') {
+    dessinerCourbeSimple(canvasC, p, 'charge');
+  } else if (modeDemande === 'cycle') {
+    // Pour le cycle, on les anime tous les deux
+  }
+
+  const duree = 4000; // 4 secondes
   const start = performance.now();
 
   function frame(now) {
@@ -2719,20 +2728,83 @@ function animerCourbe(mode) {
     const tMax = p.tau * 5;
     const tCourant = progress * tMax;
 
-    // Dessiner charge
-    dessinerCourbeProgressive(canvasC, p, 'charge', tCourant);
-    // Dessiner décharge
-    dessinerCourbeProgressive(canvasD, p, 'decharge', tCourant);
+    // On n'anime QUE le graphique demandé
+    if (modeDemande === 'charge' || modeDemande === 'cycle') {
+      dessinerCourbeProgressive(canvasC, p, 'charge', tCourant);
+    }
+    if (modeDemande === 'decharge' || modeDemande === 'cycle') {
+      dessinerCourbeProgressive(canvasD, p, 'decharge', tCourant);
+    }
 
-    if (mode === 'cycle' && progress < 1) {
-      animCourbeEnCours = requestAnimationFrame(frame);
-    } else if (progress < 1) {
+    if (progress < 1) {
       animCourbeEnCours = requestAnimationFrame(frame);
     } else {
       animCourbeEnCours = null;
+      // À la fin, on remet les courbes statiques complètes
+      if (modeDemande === 'charge') dessinerCourbeSimple(canvasC, p, 'charge');
+      if (modeDemande === 'decharge') dessinerCourbeSimple(canvasD, p, 'decharge');
+      if (modeDemande === 'cycle') {
+        dessinerCourbeSimple(canvasC, p, 'charge');
+        dessinerCourbeSimple(canvasD, p, 'decharge');
+      }
     }
   }
   animCourbeEnCours = requestAnimationFrame(frame);
+}
+
+// Fonction utilitaire pour dessiner les axes clairs et gradués
+function dessinerAxes(ctx, W, H, p, mode, tMax) {
+  const padL = 55, padR = 15, padT = 20, padB = 35;
+  const gW = W - padL - padR, gH = H - padT - padB;
+
+  // Axes (couleur grise claire pour être visible)
+  ctx.strokeStyle = '#aaa';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(padL, padT);
+  ctx.lineTo(padL, H - padB);
+  ctx.lineTo(W - padR, H - padB);
+  ctx.stroke();
+
+  // Grille (pointillés discrets)
+  ctx.strokeStyle = '#334';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([3, 3]);
+  for (let k = 0; k <= 5; k++) {
+    const x = padL + (k / 5) * gW;
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, H - padB); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  // Labels Y (Courant)
+  const Imax = p.Imax;
+  ctx.fillStyle = '#ccc';
+  ctx.font = '10px monospace';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(Imax.toFixed(1) + 'mA', padL - 5, padT);
+  ctx.fillText((Imax/2).toFixed(1) + 'mA', padL - 5, padT + gH/2);
+  ctx.fillText('0', padL - 5, H - padB);
+
+  // Labels X (Temps)
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  for (let k = 0; k <= 5; k++) {
+    const x = padL + (k / 5) * gW;
+    if (k === 0) ctx.fillText('0', x, H - padB + 5);
+    else if (k === 1) ctx.fillText('τ', x, H - padB + 5);
+    else if (k === 5) ctx.fillText('5τ', x, H - padB + 5);
+    else ctx.fillText('|', x, H - padB + 5); // Petites barres de graduation
+  }
+
+  // Titres des axes
+  ctx.fillStyle = mode === 'charge' ? '#4caf50' : '#ff9800';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('i (mA)', 5, padT - 10);
+  ctx.textAlign = 'center';
+  ctx.fillText('t', W - padR + 10, H - padB);
 }
 
 function dessinerCourbeProgressive(canvas, p, mode, tCourant) {
@@ -2740,32 +2812,22 @@ function dessinerCourbeProgressive(canvas, p, mode, tCourant) {
   const W = canvas.width, H = canvas.height;
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, W, H);
+  
   const padL = 55, padR = 15, padT = 20, padB = 35;
   const gW = W - padL - padR, gH = H - padT - padB;
-
-  ctx.strokeStyle = '#444';
-  ctx.beginPath();
-  ctx.moveTo(padL, padT);
-  ctx.lineTo(padL, H - padB);
-  ctx.lineTo(W - padR, H - padB);
-  ctx.stroke();
-
   const tMax = p.tau * 5;
   const Imax = p.Imax;
+  
   const xToPx = t => padL + (t / tMax) * gW;
   const yToPx = i => padT + (1 - i / Imax) * gH;
 
-  // Grille
-  ctx.strokeStyle = '#1a3a5a';
-  for (let k = 0; k <= 5; k++) {
-    const x = padL + (k / 5) * gW;
-    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, H - padB); ctx.stroke();
-  }
+  // On dessine les axes clairs d'abord
+  dessinerAxes(ctx, W, H, p, mode, tMax);
 
   // Courbe jusqu'à tCourant
   const color = mode === 'charge' ? '#4caf50' : '#ff9800';
   ctx.strokeStyle = color;
-  ctx.lineWidth = 2.5;
+  ctx.lineWidth = 3;
   ctx.beginPath();
   const n = Math.max(2, Math.floor(200 * (tCourant / tMax)));
   for (let i = 0; i <= n; i++) {
@@ -2793,7 +2855,7 @@ function dessinerCourbeProgressive(canvas, p, mode, tCourant) {
     ctx.stroke();
   }
 
-  // τ
+  // Ligne pointillée τ
   ctx.strokeStyle = '#ffeb3b';
   ctx.setLineDash([4, 4]);
   ctx.beginPath();
@@ -2801,17 +2863,6 @@ function dessinerCourbeProgressive(canvas, p, mode, tCourant) {
   ctx.lineTo(xToPx(p.tau), H - padB);
   ctx.stroke();
   ctx.setLineDash([]);
-  ctx.fillStyle = '#ffeb3b';
-  ctx.font = 'bold 11px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('τ', xToPx(p.tau), H - padB + 16);
-
-  ctx.fillStyle = color;
-  ctx.font = 'bold 10px sans-serif';
-  ctx.textAlign = 'right';
-  ctx.fillText('i (mA)', padL - 5, padT + 10);
-  ctx.textAlign = 'center';
-  ctx.fillText('t', W / 2, H - 6);
 }
 
 // ============================================================
