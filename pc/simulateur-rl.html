@@ -1938,8 +1938,8 @@ const BR = {
 function getBobinesBornes() {
   const cx = BR.bobine.x, cy = BR.bobine.y;
   return [
-    { x: cx - 55, y: cy, name: '+' },
-    { x: cx + 55, y: cy, name: '−' }
+    { x: cx - 55, y: cy, name: '−' }, // Gauche : c'est la borne -
+    { x: cx + 55, y: cy, name: '+' }  // Droite : c'est la borne +
   ];
 }
 
@@ -2057,7 +2057,7 @@ function dessinerBranchement() {
     }
   }
 
-  // Repères visuels sur la bobine
+    // Repères visuels sur la bobine
   const b = getBobinesBornes();
   for (let idx = 0; idx < b.length; idx++) {
     const borne = b[idx];
@@ -2069,13 +2069,13 @@ function dessinerBranchement() {
     ctxBranchement.lineWidth = 2;
     ctxBranchement.stroke();
 
-    ctxBranchement.fillStyle = idx === 0 ? '#4caf50' : '#f44336';
+    // Rouge pour le -, Vert pour le +
+    ctxBranchement.fillStyle = idx === 0 ? '#f44336' : '#4caf50';
     ctxBranchement.font = 'bold 18px sans-serif';
     ctxBranchement.textAlign = 'center';
     ctxBranchement.textBaseline = 'middle';
-    ctxBranchement.fillText(idx === 0 ? '+' : '−', borne.x, borne.y - 15);
+    ctxBranchement.fillText(idx === 0 ? '−' : '+', borne.x, borne.y - 15);
   }
-}
 
 function dessinerComposantFixe(ctx, type, x, y, rotation) {
   const def = DEF_COMPOSANTS[type];
@@ -2262,19 +2262,22 @@ function verifierBranchement() {
   for (let i = 0; i < filsBranchement.length; i++) {
     const f = filsBranchement[i];
     const p1 = f.p1, p2 = f.p2;
-    if (p1.kind === 'oscillo' && p1.idx === 0 && p2.kind === 'bobine' && p2.idx === 0) v1VersPlus = true;
-    if (p2.kind === 'oscillo' && p2.idx === 0 && p1.kind === 'bobine' && p1.idx === 0) v1VersPlus = true;
     
-    if (p1.kind === 'oscillo' && p1.idx === 1 && p2.kind === 'bobine' && p2.idx === 1) v2VersMoins = true;
-    if (p2.kind === 'oscillo' && p2.idx === 1 && p1.kind === 'bobine' && p1.idx === 1) v2VersMoins = true;
+    // Voie 1 (+) doit aller sur la borne + (qui est maintenant l'index 1)
+    if (p1.kind === 'oscillo' && p1.idx === 0 && p2.kind === 'bobine' && p2.idx === 1) v1VersPlus = true;
+    if (p2.kind === 'oscillo' && p2.idx === 0 && p1.kind === 'bobine' && p1.idx === 1) v1VersPlus = true;
+    
+    // Voie 2 (-) doit aller sur la borne - (qui est maintenant l'index 0)
+    if (p1.kind === 'oscillo' && p1.idx === 1 && p2.kind === 'bobine' && p2.idx === 0) v2VersMoins = true;
+    if (p2.kind === 'oscillo' && p2.idx === 1 && p1.kind === 'bobine' && p1.idx === 0) v2VersMoins = true;
   }
 
   let html = '';
   if (v1VersPlus && v2VersMoins) {
     msg.className = 'verif-message success show';
     html = '<strong>🎉 Branchement correct !</strong><ul>';
-    html += '<li class="ok">Voie 1 (+) → borne + de la bobine</li>';
-    html += '<li class="ok">Voie 2 (−) → borne − de la bobine</li>';
+    html += '<li class="ok">Voie 1 (+) → borne + de la bobine (à droite)</li>';
+    html += '<li class="ok">Voie 2 (−) → borne − de la bobine (à gauche)</li>';
     html += '</ul>';
     msg.innerHTML = html;
     jouerSon('valide');
@@ -2286,8 +2289,8 @@ function verifierBranchement() {
   } else {
     msg.className = 'verif-message error show';
     html = '<strong>⚠️ Le branchement n\'est pas encore correct :</strong><ul>';
-    html += '<li class="' + (v1VersPlus ? 'ok' : 'ko') + '">Voie 1 (+) → borne + de la bobine</li>';
-    html += '<li class="' + (v2VersMoins ? 'ok' : 'ko') + '">Voie 2 (−) → borne − de la bobine</li>';
+    html += '<li class="' + (v1VersPlus ? 'ok' : 'ko') + '">Voie 1 (+) → borne + de la bobine (à droite)</li>';
+    html += '<li class="' + (v2VersMoins ? 'ok' : 'ko') + '">Voie 2 (−) → borne − de la bobine (à gauche)</li>';
     html += '</ul><p style="margin-top:8px;">💡 Glisse les poignées vertes exactement sur les points blancs de la bobine.</p>';
     msg.innerHTML = html;
     jouerSon('erreur');
