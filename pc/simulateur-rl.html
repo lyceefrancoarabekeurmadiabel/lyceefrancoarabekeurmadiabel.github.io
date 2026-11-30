@@ -1938,7 +1938,10 @@ const BR = {
 // Bornes de la bobine (positions fixes)
 function getBobinesBornes() {
   const cx = BR.bobine.x, cy = BR.bobine.y;
-  return [{ x: cx - 55, y: cy - 22, name: '+' }, { x: cx - 55, y: cy + 22, name: '−' }];
+  return [
+    { x: cx - 55, y: cy, name: '+' },
+    { x: cx + 55, y: cy, name: '−' }
+  ];
 }
 // Bornes oscillo
 function getOscilloBornes() {
@@ -2080,7 +2083,7 @@ function dessinerComposantFixe(ctx, type, x, y, rotation) {
     ctx.fillStyle = def.couleur;
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-    ctx.fillText('L = 1 H', 0, -h / 2 - 4);
+    ctx.fillText('L = 1 H', 0, -h / 2 - 15);
   } else if (type === 'interrupteur') {
     ctx.beginPath();
     ctx.arc(-w / 2 + 6, 0, 4, 0, 2 * Math.PI);
@@ -2207,11 +2210,11 @@ function brMouseUp(evt) {
 
 function trouverSnapBr(m) {
   const o = getOscilloBornes();
-  if (Math.hypot(m.x - o[0].x, m.y - o[0].y) < 25) return { kind: 'oscillo', idx: 0, x: o[0].x, y: o[0].y };
-  if (Math.hypot(m.x - o[1].x, m.y - o[1].y) < 25) return { kind: 'oscillo', idx: 1, x: o[1].x, y: o[1].y };
+  if (Math.hypot(m.x - o[0].x, m.y - o[0].y) < 35) return { kind: 'oscillo', idx: 0, x: o[0].x, y: o[0].y };
+  if (Math.hypot(m.x - o[1].x, m.y - o[1].y) < 35) return { kind: 'oscillo', idx: 1, x: o[1].x, y: o[1].y };
   const b = getBobinesBornes();
-  if (Math.hypot(m.x - b[0].x, m.y - b[0].y) < 25) return { kind: 'bobine', idx: 0, x: b[0].x, y: b[0].y };
-  if (Math.hypot(m.x - b[1].x, m.y - b[1].y) < 25) return { kind: 'bobine', idx: 1, x: b[1].x, y: b[1].y };
+  if (Math.hypot(m.x - b[0].x, m.y - b[0].y) < 35) return { kind: 'bobine', idx: 0, x: b[0].x, y: b[0].y };
+  if (Math.hypot(m.x - b[1].x, m.y - b[1].y) < 35) return { kind: 'bobine', idx: 1, x: b[1].x, y: b[1].y };
   return null;
 }
 
@@ -2234,6 +2237,35 @@ function verifierBranchement() {
       if (a.kind === 'oscillo' && a.idx === 0 && b.kind === 'bobine' && b.idx === 0) v1VersPlus = true;
       if (a.kind === 'oscillo' && a.idx === 1 && b.kind === 'bobine' && b.idx === 1) v2VersMoins = true;
     }
+  });
+    // ✅ REPÈRES VISUELS DES BORNES DE LA BOBINE
+  const b = getBobinesBornes();
+  b.forEach((borne, idx) => {
+    ctxBranchement.beginPath();
+    ctxBranchement.arc(borne.x, borne.y, 6, 0, 2 * Math.PI);
+    ctxBranchement.fillStyle = '#fff';
+    ctxBranchement.fill();
+    ctxBranchement.strokeStyle = '#4fc3f7';
+    ctxBranchement.lineWidth = 2;
+    ctxBranchement.stroke();
+
+    ctxBranchement.fillStyle = idx === 0 ? '#4caf50' : '#f44336';
+    ctxBranchement.font = 'bold 18px sans-serif';
+    ctxBranchement.textAlign = 'center';
+    ctxBranchement.textBaseline = 'middle';
+    ctxBranchement.fillText(idx === 0 ? '+' : '−', borne.x, borne.y - 15);
+  });
+
+  // ✅ REPÈRES VISUELS DES BORNES DE L'OSCILLO
+  const o = getOscilloBornes();
+  o.forEach((borne, idx) => {
+    ctxBranchement.beginPath();
+    ctxBranchement.arc(borne.x, borne.y, 6, 0, 2 * Math.PI);
+    ctxBranchement.fillStyle = idx === 0 ? '#4fc3f7' : '#ffeb3b';
+    ctxBranchement.fill();
+    ctxBranchement.strokeStyle = '#fff';
+    ctxBranchement.lineWidth = 2;
+    ctxBranchement.stroke();
   });
 
   const lignes = [
