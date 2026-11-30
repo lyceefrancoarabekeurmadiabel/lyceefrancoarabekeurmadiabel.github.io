@@ -1396,7 +1396,7 @@ function ajouterComposant(type) {
   };
   const pos = positions[type] || { x: W / 2, y: H / 2 };
   composants.push({
-    id: nextId++,
+        id: nextId++,
     type,
     x: pos.x,
     y: pos.y,
@@ -1415,7 +1415,6 @@ function ajouterComposant(type) {
 function ajouterFil() {
   if (!canvasMontage) initCanvasMontage();
   const W = canvasMontage.width, H = canvasMontage.height;
-  // Placer le fil au centre avec 2 extrémités libres
   const cx = W / 2 + (Math.random() - 0.5) * 100;
   const cy = H / 2 + (Math.random() - 0.5) * 100;
   fils.push({
@@ -1447,7 +1446,6 @@ function ajouterNoeud() {
 function supprimerDernierNoeud() {
   if (noeuds.length === 0) return;
   const n = noeuds.pop();
-  // Déconnecter les fils attachés à ce nœud
   fils.forEach(f => {
     if (f.p1.noeud === n.id) { f.p1.noeud = null; }
     if (f.p2.noeud === n.id) { f.p2.noeud = null; }
@@ -1482,9 +1480,6 @@ function effacerTout() {
   dessinerMontage();
 }
 
-// ============================================================
-//  POSITIONS DES BORNES (globales)
-// ============================================================
 function getBornes(comp) {
   const def = DEF_COMPOSANTS[comp.type];
   const w = def.largeur;
@@ -1497,16 +1492,12 @@ function getBornes(comp) {
   }));
 }
 
-// ============================================================
-//  DESSIN
-// ============================================================
 function dessinerMontage() {
   if (!ctxMontage) return;
   const W = canvasMontage.width, H = canvasMontage.height;
   ctxMontage.fillStyle = '#0a1128';
   ctxMontage.fillRect(0, 0, W, H);
 
-  // Grille légère
   ctxMontage.strokeStyle = 'rgba(79, 195, 247, 0.08)';
   ctxMontage.lineWidth = 1;
   for (let x = 0; x < W; x += 40) {
@@ -1516,7 +1507,6 @@ function dessinerMontage() {
     ctxMontage.beginPath(); ctxMontage.moveTo(0, y); ctxMontage.lineTo(W, y); ctxMontage.stroke();
   }
 
-  // Nœuds
   noeuds.forEach(n => {
     ctxMontage.beginPath();
     ctxMontage.arc(n.x, n.y, 8, 0, 2 * Math.PI);
@@ -1527,7 +1517,6 @@ function dessinerMontage() {
     ctxMontage.stroke();
   });
 
-  // Fils
   fils.forEach(f => {
     const p1 = getPointGlobal(f.p1);
     const p2 = getPointGlobal(f.p2);
@@ -1537,8 +1526,7 @@ function dessinerMontage() {
     ctxMontage.moveTo(p1.x, p1.y);
     ctxMontage.lineTo(p2.x, p2.y);
     ctxMontage.stroke();
-    // Poignées
-    [p1, p2].forEach((p, i) => {
+    [p1, p2].forEach((p) => {
       ctxMontage.beginPath();
       ctxMontage.arc(p.x, p.y, 7, 0, 2 * Math.PI);
       ctxMontage.fillStyle = '#2e7d32';
@@ -1549,10 +1537,8 @@ function dessinerMontage() {
     });
   });
 
-  // Composants
   composants.forEach(c => dessinerComposant(c));
 
-  // Indicateur sélection + bouton rotation
   if (selection) {
     const c = composants.find(x => x.id === selection);
     if (c) {
@@ -1565,7 +1551,6 @@ function dessinerMontage() {
       ctxMontage.arc(c.x, c.y, Math.max(def.largeur, def.hauteur) / 2 + 15, 0, 2 * Math.PI);
       ctxMontage.stroke();
       ctxMontage.restore();
-      // Bouton rotation
       const bx = c.x, by = c.y - Math.max(def.largeur, def.hauteur) / 2 - 30;
       ctxMontage.beginPath();
       ctxMontage.arc(bx, by, 16, 0, 2 * Math.PI);
@@ -1611,16 +1596,9 @@ function dessinerComposant(c) {
   const w = def.largeur, h = def.hauteur;
 
   if (c.type === 'pile') {
-    // Rectangle avec + et -
     ctxMontage.fillStyle = '#fff';
     ctxMontage.fillRect(-w / 2, -h / 2, w, h);
     ctxMontage.strokeRect(-w / 2, -h / 2, w, h);
-    // Fils sortants
-    ctxMontage.beginPath();
-    ctxMontage.moveTo(-w / 2 - 5, 0); ctxMontage.lineTo(-w / 2, 0);
-    ctxMontage.moveTo(w / 2, 0); ctxMontage.lineTo(w / 2 + 5, 0);
-    ctxMontage.stroke();
-    // + et -
     ctxMontage.fillStyle = '#4caf50';
     ctxMontage.font = 'bold 22px sans-serif';
     ctxMontage.textAlign = 'center';
@@ -1629,7 +1607,6 @@ function dessinerComposant(c) {
     ctxMontage.fillStyle = '#f44336';
     ctxMontage.fillText('−', w / 4, 2);
   } else if (c.type === 'resistance') {
-    // Zigzag
     ctxMontage.beginPath();
     ctxMontage.moveTo(-w / 2, 0);
     const n = 6, step = w / n;
@@ -1639,14 +1616,12 @@ function dessinerComposant(c) {
     }
     ctxMontage.lineTo(w / 2, 0);
     ctxMontage.stroke();
-    // Label
     ctxMontage.fillStyle = def.couleur;
     ctxMontage.font = 'bold 11px sans-serif';
     ctxMontage.textAlign = 'center';
     ctxMontage.textBaseline = 'bottom';
     ctxMontage.fillText('R = 1 kΩ', 0, -h / 2 - 4);
   } else if (c.type === 'bobine') {
-    // Bobine : 4 arcs
     ctxMontage.beginPath();
     const n = 4, arcW = w / n;
     ctxMontage.moveTo(-w / 2, 0);
@@ -1662,7 +1637,6 @@ function dessinerComposant(c) {
     ctxMontage.textBaseline = 'bottom';
     ctxMontage.fillText('L = 1 H', 0, -h / 2 - 4);
   } else if (c.type === 'interrupteur') {
-    // 2 bornes + levier
     ctxMontage.beginPath();
     ctxMontage.arc(-w / 2 + 6, 0, 4, 0, 2 * Math.PI);
     ctxMontage.fillStyle = '#fff';
@@ -1674,7 +1648,6 @@ function dessinerComposant(c) {
     ctxMontage.fillStyle = '#fff';
     ctxMontage.fill();
     ctxMontage.stroke();
-    // Levier
     ctxMontage.beginPath();
     ctxMontage.moveTo(-w / 2 + 6, 0);
     if (c.ouvert) {
@@ -1683,7 +1656,6 @@ function dessinerComposant(c) {
       ctxMontage.lineTo(w / 2 - 6, 0);
     }
     ctxMontage.stroke();
-    // Label
     ctxMontage.fillStyle = def.couleur;
     ctxMontage.font = 'bold 11px sans-serif';
     ctxMontage.textAlign = 'center';
@@ -1693,9 +1665,6 @@ function dessinerComposant(c) {
   ctxMontage.restore();
 }
 
-// ============================================================
-//  INTERACTIONS SOURIS
-// ============================================================
 function getMousePos(evt) {
   const rect = canvasMontage.getBoundingClientRect();
   const scaleX = canvasMontage.width / rect.width;
@@ -1708,7 +1677,6 @@ function getMousePos(evt) {
 
 function canvasMontageMouseDown(evt) {
   const m = getMousePos(evt);
-  // Bouton rotation si composant sélectionné
   if (selection) {
     const c = composants.find(x => x.id === selection);
     if (c) {
@@ -1722,7 +1690,6 @@ function canvasMontageMouseDown(evt) {
       }
     }
   }
-  // Poignées de fils
   for (const f of fils) {
     const p1 = getPointGlobal(f.p1), p2 = getPointGlobal(f.p2);
     if (Math.hypot(m.x - p1.x, m.y - p1.y) < 14) {
@@ -1734,14 +1701,12 @@ function canvasMontageMouseDown(evt) {
       return;
     }
   }
-  // Nœuds
   for (const n of noeuds) {
     if (Math.hypot(m.x - n.x, m.y - n.y) < 14) {
       dragState = { type: 'noeud', ref: n, ox: m.x - n.x, oy: m.y - n.y };
       return;
     }
   }
-  // Composants
   for (let i = composants.length - 1; i >= 0; i--) {
     const c = composants[i];
     const def = DEF_COMPOSANTS[c.type];
@@ -1774,7 +1739,6 @@ function canvasMontageMouseMove(evt) {
   } else if (dragState.type === 'endpoint') {
     const f = dragState.fil;
     const key = dragState.end === 1 ? 'p1' : 'p2';
-    // Snap à une borne ou un nœud si proche
     const snap = trouverSnap(m);
     if (snap) {
       f[key] = snap;
@@ -1821,7 +1785,6 @@ function canvasMontageDblClick(evt) {
 }
 
 function trouverSnap(m) {
-  // Chercher une borne proche
   for (const c of composants) {
     const bornes = getBornes(c);
     for (let i = 0; i < 2; i++) {
@@ -1830,7 +1793,6 @@ function trouverSnap(m) {
       }
     }
   }
-  // Chercher un nœud proche
   for (const n of noeuds) {
     if (Math.hypot(m.x - n.x, m.y - n.y) < 22) {
       return { x: n.x, y: n.y, comp: null, borne: null, noeud: n.id };
@@ -1849,9 +1811,6 @@ function updateProgressMontage() {
   document.getElementById('countNoeuds').textContent = noeuds.length;
 }
 
-// ============================================================
-//  VÉRIFICATION MONTAGE
-// ============================================================
 function verifierMontage() {
   const msg = document.getElementById('verifMessage');
   const types = composants.map(c => c.type);
@@ -1860,20 +1819,19 @@ function verifierMontage() {
   let ok = true;
 
   if (aTout) {
-    lignes.push({ ok: true, txt: 'Les 4 composants sont présents (pile, résistance, bobine, interrupteur)' });
+    lignes.push({ ok: true, txt: 'Les 4 composants sont présents' });
   } else {
-    lignes.push({ ok: false, txt: 'Il manque des composants (il faut les 4 : pile, résistance, bobine, interrupteur)' });
+    lignes.push({ ok: false, txt: 'Il manque des composants (il faut les 4)' });
     ok = false;
   }
 
   if (fils.length >= 4) {
     lignes.push({ ok: true, txt: fils.length + ' fils posés (≥ 4 requis)' });
   } else {
-    lignes.push({ ok: false, txt: 'Il faut au moins 4 fils (actuellement ' + fils.length + ')' });
+    lignes.push({ ok: false, txt: 'Il faut au moins 4 fils' });
     ok = false;
   }
 
-  // Vérifier que chaque composant a ses 2 bornes connectées à un fil
   let tousConnectes = true;
   composants.forEach(c => {
     const bornes = getBornes(c);
@@ -1889,7 +1847,7 @@ function verifierMontage() {
   if (tousConnectes && composants.length === 4) {
     lignes.push({ ok: true, txt: 'Toutes les bornes sont connectées' });
   } else if (composants.length === 4) {
-    lignes.push({ ok: false, txt: 'Certaines bornes ne sont pas reliées à un fil (utilise les poignées vertes)' });
+    lignes.push({ ok: false, txt: 'Certaines bornes ne sont pas reliées à un fil' });
     ok = false;
   }
 
@@ -1900,7 +1858,6 @@ function verifierMontage() {
     jouerSon('valide');
     etapesValidees[2] = true;
     marquerEtapeFaite(2);
-    // Débloquer étape 3
     const s3 = document.querySelector('.step-item[data-step="3"]');
     if (s3) s3.classList.remove('locked');
     setTimeout(() => allerEtape(3), 1200);
@@ -1919,14 +1876,13 @@ function marquerEtapeFaite(n) {
 </script>
 <script>
 // ============================================================
-//  ÉTAPE 3 — BRANCHEMENT OSCILLOSCOPE (VERSION PROPRE)
+//  ÉTAPE 3 — BRANCHEMENT OSCILLOSCOPE
 // ============================================================
 let filsBranchement = [];
 let dragStateBr = null;
 let canvasBranchement = null;
 let ctxBranchement = null;
 
-// Positions fixes formant un beau rectangle
 const BR = {
   pile:         { x: 200, y: 450, rotation: 0 },
   resistance:   { x: 350, y: 150, rotation: 0 },
@@ -1938,8 +1894,8 @@ const BR = {
 function getBobinesBornes() {
   const cx = BR.bobine.x, cy = BR.bobine.y;
   return [
-    { x: cx - 55, y: cy, name: '−' }, // Gauche : c'est la borne -
-    { x: cx + 55, y: cy, name: '+' }  // Droite : c'est la borne +
+    { x: cx - 55, y: cy, name: '−' },
+    { x: cx + 55, y: cy, name: '+' }
   ];
 }
 
@@ -1985,7 +1941,6 @@ function dessinerBranchement() {
   ctxBranchement.fillStyle = '#0a1128';
   ctxBranchement.fillRect(0, 0, W, H);
 
-  // Grille
   ctxBranchement.strokeStyle = 'rgba(79, 195, 247, 0.06)';
   for (let x = 0; x < W; x += 40) {
     ctxBranchement.beginPath(); ctxBranchement.moveTo(x, 0); ctxBranchement.lineTo(x, H); ctxBranchement.stroke();
@@ -1994,7 +1949,6 @@ function dessinerBranchement() {
     ctxBranchement.beginPath(); ctxBranchement.moveTo(0, y); ctxBranchement.lineTo(W, y); ctxBranchement.stroke();
   }
 
-  // TRACÉ DU CIRCUIT PARFAIT (RECTANGLE FERMÉ)
   ctxBranchement.strokeStyle = '#4fc3f7';
   ctxBranchement.lineWidth = 4;
   ctxBranchement.beginPath();
@@ -2004,38 +1958,30 @@ function dessinerBranchement() {
   const pInt  = getBornes({type:'interrupteur', x:BR.interrupteur.x, y:BR.interrupteur.y, rotation:0});
   const pBob  = getBornes({type:'bobine', x:BR.bobine.x, y:BR.bobine.y, rotation:0});
 
-  // Ligne 1 : Pile vers le haut, puis vers la Résistance
   ctxBranchement.moveTo(pPile[0].x, pPile[0].y);
   ctxBranchement.lineTo(pPile[0].x, pRes[0].y);
   ctxBranchement.lineTo(pRes[0].x, pRes[0].y);
 
-  // Ligne 2 : Résistance vers Interrupteur
   ctxBranchement.moveTo(pRes[1].x, pRes[1].y);
   ctxBranchement.lineTo(pInt[0].x, pInt[0].y);
 
-  // Ligne 3 : Interrupteur vers le bas, puis vers Bobine
   ctxBranchement.moveTo(pInt[1].x, pInt[1].y);
   ctxBranchement.lineTo(pInt[1].x, pBob[1].y);
   ctxBranchement.lineTo(pBob[1].x, pBob[1].y);
 
-  // Ligne 4 : Bobine vers Pile (en bas)
   ctxBranchement.moveTo(pBob[0].x, pBob[0].y);
   ctxBranchement.lineTo(pPile[1].x, pPile[1].y);
 
   ctxBranchement.stroke();
 
-  // Dessin des composants
   dessinerComposantFixe(ctxBranchement, 'pile', BR.pile.x, BR.pile.y, BR.pile.rotation);
   dessinerComposantFixe(ctxBranchement, 'resistance', BR.resistance.x, BR.resistance.y, BR.resistance.rotation);
   dessinerComposantFixe(ctxBranchement, 'bobine', BR.bobine.x, BR.bobine.y, BR.bobine.rotation);
   dessinerComposantFixe(ctxBranchement, 'interrupteur', BR.interrupteur.x, BR.interrupteur.y, BR.interrupteur.rotation);
 
-  // Dessin de l'oscilloscope
   dessinerOscillo();
 
-  // Fils de branchement (les fils verts)
-  for (let i = 0; i < filsBranchement.length; i++) {
-    const f = filsBranchement[i];
+  filsBranchement.forEach(f => {
     const p1 = getBrPointGlobal(f.p1);
     const p2 = getBrPointGlobal(f.p2);
     ctxBranchement.strokeStyle = '#4caf50';
@@ -2045,22 +1991,19 @@ function dessinerBranchement() {
     ctxBranchement.lineTo(p2.x, p2.y);
     ctxBranchement.stroke();
     
-    const pts = [p1, p2];
-    for (let j = 0; j < pts.length; j++) {
+    [p1, p2].forEach(p => {
       ctxBranchement.beginPath();
-      ctxBranchement.arc(pts[j].x, pts[j].y, 7, 0, 2 * Math.PI);
+      ctxBranchement.arc(p.x, p.y, 7, 0, 2 * Math.PI);
       ctxBranchement.fillStyle = '#2e7d32';
       ctxBranchement.fill();
       ctxBranchement.strokeStyle = '#a5d6a7';
       ctxBranchement.lineWidth = 2;
       ctxBranchement.stroke();
-    }
-  }
+    });
+  });
 
-    // Repères visuels sur la bobine
   const b = getBobinesBornes();
-  for (let idx = 0; idx < b.length; idx++) {
-    const borne = b[idx];
+  b.forEach((borne, idx) => {
     ctxBranchement.beginPath();
     ctxBranchement.arc(borne.x, borne.y, 6, 0, 2 * Math.PI);
     ctxBranchement.fillStyle = '#fff';
@@ -2069,13 +2012,24 @@ function dessinerBranchement() {
     ctxBranchement.lineWidth = 2;
     ctxBranchement.stroke();
 
-    // Rouge pour le -, Vert pour le +
     ctxBranchement.fillStyle = idx === 0 ? '#f44336' : '#4caf50';
     ctxBranchement.font = 'bold 18px sans-serif';
     ctxBranchement.textAlign = 'center';
     ctxBranchement.textBaseline = 'middle';
     ctxBranchement.fillText(idx === 0 ? '−' : '+', borne.x, borne.y - 15);
-  }
+  });
+
+  const o = getOscilloBornes();
+  o.forEach((borne, idx) => {
+    ctxBranchement.beginPath();
+    ctxBranchement.arc(borne.x, borne.y, 6, 0, 2 * Math.PI);
+    ctxBranchement.fillStyle = idx === 0 ? '#4fc3f7' : '#ffeb3b';
+    ctxBranchement.fill();
+    ctxBranchement.strokeStyle = '#fff';
+    ctxBranchement.lineWidth = 2;
+    ctxBranchement.stroke();
+  });
+}
 
 function dessinerComposantFixe(ctx, type, x, y, rotation) {
   const def = DEF_COMPOSANTS[type];
@@ -2171,15 +2125,8 @@ function dessinerOscillo() {
   ctxBranchement.font = 'bold 10px sans-serif';
   ctxBranchement.textAlign = 'left';
   ctxBranchement.fillStyle = '#4fc3f7';
-  ctxBranchement.beginPath();
-  ctxBranchement.arc(bornes[0].x, bornes[0].y, 6, 0, 2 * Math.PI);
-  ctxBranchement.fill();
   ctxBranchement.fillText('V1 (+)', bornes[0].x - 45, bornes[0].y + 3);
-  
   ctxBranchement.fillStyle = '#ffeb3b';
-  ctxBranchement.beginPath();
-  ctxBranchement.arc(bornes[1].x, bornes[1].y, 6, 0, 2 * Math.PI);
-  ctxBranchement.fill();
   ctxBranchement.fillText('V2 (−)', bornes[1].x - 45, bornes[1].y + 3);
 }
 
@@ -2205,8 +2152,7 @@ function getBrPointGlobal(p) {
 
 function brMouseDown(evt) {
   const m = getBrMousePos(evt);
-  for (let i = 0; i < filsBranchement.length; i++) {
-    const f = filsBranchement[i];
+  for (const f of filsBranchement) {
     const p1 = getBrPointGlobal(f.p1), p2 = getBrPointGlobal(f.p2);
     if (Math.hypot(m.x - p1.x, m.y - p1.y) < 14) { dragStateBr = { fil: f, end: 1 }; return; }
     if (Math.hypot(m.x - p2.x, m.y - p2.y) < 14) { dragStateBr = { fil: f, end: 2 }; return; }
@@ -2261,38 +2207,34 @@ function verifierBranchement() {
   
   for (let i = 0; i < filsBranchement.length; i++) {
     const f = filsBranchement[i];
-    const p1 = f.p1, p2 = f.p2;
+    const p1 = f.p1;
+    const p2 = f.p2;
     
-    // Voie 1 (+) doit aller sur la borne + (qui est maintenant l'index 1)
     if (p1.kind === 'oscillo' && p1.idx === 0 && p2.kind === 'bobine' && p2.idx === 1) v1VersPlus = true;
     if (p2.kind === 'oscillo' && p2.idx === 0 && p1.kind === 'bobine' && p1.idx === 1) v1VersPlus = true;
     
-    // Voie 2 (-) doit aller sur la borne - (qui est maintenant l'index 0)
     if (p1.kind === 'oscillo' && p1.idx === 1 && p2.kind === 'bobine' && p2.idx === 0) v2VersMoins = true;
     if (p2.kind === 'oscillo' && p2.idx === 1 && p1.kind === 'bobine' && p1.idx === 0) v2VersMoins = true;
   }
 
-  let html = '';
-  if (v1VersPlus && v2VersMoins) {
+  if (v1VersPlus === true && v2VersMoins === true) {
     msg.className = 'verif-message success show';
-    html = '<strong>🎉 Branchement correct !</strong><ul>';
-    html += '<li class="ok">Voie 1 (+) → borne + de la bobine (à droite)</li>';
-    html += '<li class="ok">Voie 2 (−) → borne − de la bobine (à gauche)</li>';
-    html += '</ul>';
-    msg.innerHTML = html;
+    msg.innerHTML = '<strong>🎉 Branchement correct !</strong><ul><li class="ok">Voie 1 (+) → borne + de la bobine (à droite)</li><li class="ok">Voie 2 (−) → borne − de la bobine (à gauche)</li></ul>';
     jouerSon('valide');
     etapesValidees[3] = true;
     marquerEtapeFaite(3);
     const s4 = document.querySelector('.step-item[data-step="4"]');
-    if (s4) s4.classList.remove('locked');
-    setTimeout(function() { allerEtape(4); }, 1300);
+    if (s4) {
+      s4.classList.remove('locked');
+    }
+    setTimeout(function() { 
+      allerEtape(4); 
+    }, 1300);
   } else {
     msg.className = 'verif-message error show';
-    html = '<strong>⚠️ Le branchement n\'est pas encore correct :</strong><ul>';
-    html += '<li class="' + (v1VersPlus ? 'ok' : 'ko') + '">Voie 1 (+) → borne + de la bobine (à droite)</li>';
-    html += '<li class="' + (v2VersMoins ? 'ok' : 'ko') + '">Voie 2 (−) → borne − de la bobine (à gauche)</li>';
-    html += '</ul><p style="margin-top:8px;">💡 Glisse les poignées vertes exactement sur les points blancs de la bobine.</p>';
-    msg.innerHTML = html;
+    const txt1 = v1VersPlus ? '<li class="ok">Voie 1 (+) → borne + de la bobine (à droite)</li>' : '<li class="ko">Voie 1 (+) → borne + de la bobine (à droite)</li>';
+    const txt2 = v2VersMoins ? '<li class="ok">Voie 2 (−) → borne − de la bobine (à gauche)</li>' : '<li class="ko">Voie 2 (−) → borne − de la bobine (à gauche)</li>';
+    msg.innerHTML = '<strong>⚠️ Le branchement n\'est pas encore correct :</strong><ul>' + txt1 + txt2 + '</ul><p style="margin-top:8px;">💡 Glisse les poignées vertes exactement sur les points blancs de la bobine.</p>';
     jouerSon('erreur');
   }
 }
@@ -2329,14 +2271,12 @@ function formatCourant(a) {
   return (a * 1e6).toFixed(0) + ' µA';
 }
 
-// Listeners sur inputs
 document.addEventListener('DOMContentLoaded', () => {
   const iR = document.getElementById('inputR');
   const iL = document.getElementById('inputL');
   if (iR) iR.addEventListener('input', () => { updateTauDisplay(); dessinerRecapCourbes(); });
   if (iL) iL.addEventListener('input', () => { updateTauDisplay(); dessinerRecapCourbes(); });
 
-  // Sélection QCM
   document.querySelectorAll('.qcm-option').forEach(btn => {
     btn.addEventListener('click', () => {
       const q = btn.dataset.q;
@@ -2347,7 +2287,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Interactivité click courbe i(t)
   const canvasI = document.getElementById('recapCourbeI');
   if (canvasI) canvasI.addEventListener('click', clickCourbeI);
 
@@ -2361,7 +2300,6 @@ function changerModeCourbe(m) {
   marqueurTau = null;
   const tr = document.getElementById('tauResultat');
   if (tr) tr.classList.remove('show');
-  // Formules
   const fUL = document.getElementById('formuleUL');
   const fI = document.getElementById('formuleI');
   if (m === 'charge') {
@@ -2390,9 +2328,6 @@ function reinitialiserComparaison() {
   dessinerRecapCourbes();
 }
 
-// ============================================================
-//  DESSIN DES COURBES RÉCAP (U_L et i)
-// ============================================================
 function dessinerRecapCourbes() {
   const cUL = document.getElementById('recapCourbeUL');
   const cI = document.getElementById('recapCourbeI');
@@ -2411,7 +2346,6 @@ function dessinerCourbeUL(canvas, p) {
   const padL = 50, padR = 15, padT = 20, padB = 35;
   const gW = W - padL - padR, gH = H - padT - padB;
 
-  // Axes
   ctx.strokeStyle = '#444';
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -2429,20 +2363,17 @@ function dessinerCourbeUL(canvas, p) {
   const xToPx = t => padL + (t / tMax) * gW;
   const yToPx = U => padT + (1 - (U - yMin) / yRange) * gH;
 
-  // Grille
   ctx.strokeStyle = '#1a3a5a';
   for (let k = 0; k <= 5; k++) {
     const x = padL + (k / 5) * gW;
     ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, H - padB); ctx.stroke();
   }
-  // Ligne 0
   if (yMin < 0 && yMax > 0) {
     ctx.strokeStyle = '#333';
     const y0 = yToPx(0);
     ctx.beginPath(); ctx.moveTo(padL, y0); ctx.lineTo(W - padR, y0); ctx.stroke();
   }
 
-  // Courbe
   ctx.strokeStyle = '#4fc3f7';
   ctx.lineWidth = 2.5;
   ctx.beginPath();
@@ -2454,7 +2385,6 @@ function dessinerCourbeUL(canvas, p) {
   }
   ctx.stroke();
 
-  // Marquage t = τ
   ctx.strokeStyle = '#ffeb3b';
   ctx.setLineDash([4, 4]);
   ctx.beginPath();
@@ -2467,7 +2397,6 @@ function dessinerCourbeUL(canvas, p) {
   ctx.textAlign = 'center';
   ctx.fillText('τ', xToPx(p.tau), H - padB + 16);
 
-  // Labels
   ctx.fillStyle = '#4fc3f7';
   ctx.font = 'bold 10px sans-serif';
   ctx.textAlign = 'right';
@@ -2479,7 +2408,6 @@ function dessinerCourbeUL(canvas, p) {
   ctx.font = '9px monospace';
   ctx.fillText(formatTemps(tMax), W - padR - 40, H - 10);
 
-  // Comparaison
   if (courbeComparee) {
     ctx.strokeStyle = '#ffeb3b';
     ctx.lineWidth = 2;
@@ -2527,7 +2455,6 @@ function dessinerCourbeI(canvas, p) {
     ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, H - padB); ctx.stroke();
   }
 
-  // Courbe
   ctx.strokeStyle = '#e91e63';
   ctx.lineWidth = 2.5;
   ctx.beginPath();
@@ -2541,7 +2468,6 @@ function dessinerCourbeI(canvas, p) {
   }
   ctx.stroke();
 
-  // Marquage t = τ
   ctx.strokeStyle = '#ffeb3b';
   ctx.setLineDash([4, 4]);
   ctx.beginPath();
@@ -2550,7 +2476,6 @@ function dessinerCourbeI(canvas, p) {
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // Comparaison
   if (courbeComparee) {
     ctx.strokeStyle = '#ffeb3b';
     ctx.lineWidth = 2;
@@ -2570,7 +2495,6 @@ function dessinerCourbeI(canvas, p) {
     ctx.setLineDash([]);
   }
 
-  // Marqueur cliqué
   if (marqueurTau != null) {
     const x = xToPx(marqueurTau.t);
     const y = yToPx(marqueurTau.i);
@@ -2606,7 +2530,6 @@ function clickCourbeI(evt) {
   const tMax = p.tau * 5;
   const tClique = ((x - padL) / gW) * tMax;
 
-  // Calculer i à ce t selon le mode
   const I = modeCourbe === 'charge'
     ? p.Imax * (1 - Math.exp(-tClique / p.tau))
     : p.Imax * Math.exp(-tClique / p.tau);
@@ -2614,11 +2537,8 @@ function clickCourbeI(evt) {
   marqueurTau = { t: tClique, i: I };
   dessinerRecapCourbes();
 
-  // Afficher le résultat
   const res = document.getElementById('tauResultat');
   res.classList.add('show');
-  const tauMesure = tClique; // En vrai, τ est là où i atteint le seuil
-  // Le vrai τ est ce que l'utilisateur devrait trouver ≈ L/R
   const ecart = Math.abs(tClique - p.tau) / p.tau * 100;
   if (ecart < 15) {
     res.innerHTML = `✅ <strong>Bravo !</strong> t = ${formatTemps(tClique)} ≈ τ = ${formatTemps(p.tau)}<br>i(t) = ${formatCourant(I)}`;
@@ -2630,9 +2550,6 @@ function clickCourbeI(evt) {
   }
 }
 
-// ============================================================
-//  COURBES STATIQUES (onglet Établissement vs Rupture)
-// ============================================================
 function dessinerCourbesStatiques() {
   const cC = document.getElementById('courbeCharge');
   const cD = document.getElementById('courbeDecharge');
@@ -2681,7 +2598,6 @@ function dessinerCourbeSimple(canvas, p, mode) {
   }
   ctx.stroke();
 
-  // Marquage τ
   ctx.strokeStyle = '#ffeb3b';
   ctx.setLineDash([4, 4]);
   ctx.beginPath();
@@ -2702,9 +2618,6 @@ function dessinerCourbeSimple(canvas, p, mode) {
   ctx.fillText('t', W / 2, H - 6);
 }
 
-// ============================================================
-//  ANIMATION DES COURBES (charge/décharge/cycle)
-// ============================================================
 let animCourbeEnCours = null;
 
 function animerCourbe(modeDemande) {
@@ -2714,16 +2627,13 @@ function animerCourbe(modeDemande) {
   const canvasD = document.getElementById('courbeDecharge');
   if (!canvasC || !canvasD) return;
 
-  // On remet les courbes statiques sur le graphique qui ne bouge pas
   if (modeDemande === 'charge') {
     dessinerCourbeSimple(canvasD, p, 'decharge');
   } else if (modeDemande === 'decharge') {
     dessinerCourbeSimple(canvasC, p, 'charge');
-  } else if (modeDemande === 'cycle') {
-    // Pour le cycle, on les anime tous les deux
   }
 
-  const duree = 4000; // 4 secondes
+  const duree = 4000;
   const start = performance.now();
 
   function frame(now) {
@@ -2731,7 +2641,6 @@ function animerCourbe(modeDemande) {
     const tMax = p.tau * 5;
     const tCourant = progress * tMax;
 
-    // On n'anime QUE le graphique demandé
     if (modeDemande === 'charge' || modeDemande === 'cycle') {
       dessinerCourbeProgressive(canvasC, p, 'charge', tCourant);
     }
@@ -2743,7 +2652,6 @@ function animerCourbe(modeDemande) {
       animCourbeEnCours = requestAnimationFrame(frame);
     } else {
       animCourbeEnCours = null;
-      // À la fin, on remet les courbes statiques complètes
       if (modeDemande === 'charge') dessinerCourbeSimple(canvasC, p, 'charge');
       if (modeDemande === 'decharge') dessinerCourbeSimple(canvasD, p, 'decharge');
       if (modeDemande === 'cycle') {
@@ -2753,61 +2661,6 @@ function animerCourbe(modeDemande) {
     }
   }
   animCourbeEnCours = requestAnimationFrame(frame);
-}
-
-// Fonction utilitaire pour dessiner les axes clairs et gradués
-function dessinerAxes(ctx, W, H, p, mode, tMax) {
-  const padL = 55, padR = 15, padT = 20, padB = 35;
-  const gW = W - padL - padR, gH = H - padT - padB;
-
-  // Axes (couleur grise claire pour être visible)
-  ctx.strokeStyle = '#aaa';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(padL, padT);
-  ctx.lineTo(padL, H - padB);
-  ctx.lineTo(W - padR, H - padB);
-  ctx.stroke();
-
-  // Grille (pointillés discrets)
-  ctx.strokeStyle = '#334';
-  ctx.lineWidth = 1;
-  ctx.setLineDash([3, 3]);
-  for (let k = 0; k <= 5; k++) {
-    const x = padL + (k / 5) * gW;
-    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, H - padB); ctx.stroke();
-  }
-  ctx.setLineDash([]);
-
-  // Labels Y (Courant)
-  const Imax = p.Imax;
-  ctx.fillStyle = '#ccc';
-  ctx.font = '10px monospace';
-  ctx.textAlign = 'right';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(Imax.toFixed(1) + 'mA', padL - 5, padT);
-  ctx.fillText((Imax/2).toFixed(1) + 'mA', padL - 5, padT + gH/2);
-  ctx.fillText('0', padL - 5, H - padB);
-
-  // Labels X (Temps)
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'top';
-  for (let k = 0; k <= 5; k++) {
-    const x = padL + (k / 5) * gW;
-    if (k === 0) ctx.fillText('0', x, H - padB + 5);
-    else if (k === 1) ctx.fillText('τ', x, H - padB + 5);
-    else if (k === 5) ctx.fillText('5τ', x, H - padB + 5);
-    else ctx.fillText('|', x, H - padB + 5); // Petites barres de graduation
-  }
-
-  // Titres des axes
-  ctx.fillStyle = mode === 'charge' ? '#4caf50' : '#ff9800';
-  ctx.font = 'bold 11px sans-serif';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('i (mA)', 5, padT - 10);
-  ctx.textAlign = 'center';
-  ctx.fillText('t', W - padR + 10, H - padB);
 }
 
 function dessinerCourbeProgressive(canvas, p, mode, tCourant) {
@@ -2824,10 +2677,23 @@ function dessinerCourbeProgressive(canvas, p, mode, tCourant) {
   const xToPx = t => padL + (t / tMax) * gW;
   const yToPx = i => padT + (1 - i / Imax) * gH;
 
-  // On dessine les axes clairs d'abord
-  dessinerAxes(ctx, W, H, p, mode, tMax);
+  ctx.strokeStyle = '#aaa';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(padL, padT);
+  ctx.lineTo(padL, H - padB);
+  ctx.lineTo(W - padR, H - padB);
+  ctx.stroke();
 
-  // Courbe jusqu'à tCourant
+  ctx.strokeStyle = '#334';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([3, 3]);
+  for (let k = 0; k <= 5; k++) {
+    const x = padL + (k / 5) * gW;
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, H - padB); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
   const color = mode === 'charge' ? '#4caf50' : '#ff9800';
   ctx.strokeStyle = color;
   ctx.lineWidth = 3;
@@ -2843,7 +2709,6 @@ function dessinerCourbeProgressive(canvas, p, mode, tCourant) {
   }
   ctx.stroke();
 
-  // Point mobile
   if (tCourant > 0) {
     const I = mode === 'charge'
       ? Imax * (1 - Math.exp(-tCourant / p.tau))
@@ -2858,7 +2723,6 @@ function dessinerCourbeProgressive(canvas, p, mode, tCourant) {
     ctx.stroke();
   }
 
-  // Ligne pointillée τ
   ctx.strokeStyle = '#ffeb3b';
   ctx.setLineDash([4, 4]);
   ctx.beginPath();
@@ -2866,19 +2730,36 @@ function dessinerCourbeProgressive(canvas, p, mode, tCourant) {
   ctx.lineTo(xToPx(p.tau), H - padB);
   ctx.stroke();
   ctx.setLineDash([]);
+  
+  ctx.fillStyle = '#ccc';
+  ctx.font = '10px monospace';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(Imax.toFixed(1) + 'mA', padL - 5, padT);
+  ctx.fillText((Imax/2).toFixed(1) + 'mA', padL - 5, padT + gH/2);
+  ctx.fillText('0', padL - 5, H - padB);
+  
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  for (let k = 0; k <= 5; k++) {
+    const x = padL + (k / 5) * gW;
+    if (k === 0) ctx.fillText('0', x, H - padB + 5);
+    else if (k === 1) ctx.fillText('τ', x, H - padB + 5);
+    else if (k === 5) ctx.fillText('5τ', x, H - padB + 5);
+    else ctx.fillText('|', x, H - padB + 5);
+  }
+  
+  ctx.fillStyle = color;
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('i (mA)', 5, padT - 10);
+  ctx.textAlign = 'center';
+  ctx.fillText('t', W - padR + 10, H - padB);
 }
 
-// ============================================================
-//  ANIMATION PÉDAGOGIQUE (électrons)
-// ============================================================
 let pedagoInterrupteurFerme = false;
-let pedagoState = {
-  enCours: false,
-  mode: null,   // 'charge' ou 'decharge'
-  startTime: 0,
-  t: 0,
-  animId: null
-};
+let pedagoState = { enCours: false, mode: null, startTime: 0, t: 0, animId: null };
 
 function toggleInterrupteurPedago() {
   pedagoInterrupteurFerme = !pedagoInterrupteurFerme;
@@ -2913,7 +2794,6 @@ function boucleAnimPedago() {
   const progress = Math.min(elapsed / duree, 1);
   pedagoState.t = progress * p.tau * 5;
 
-  // Chrono
   document.getElementById('pedagoChrono').textContent = formatTemps(pedagoState.t);
   document.getElementById('pedagoProgression').style.width = (progress * 100) + '%';
   document.getElementById('pedagoPourcentage').textContent = Math.round(progress * 100) + ' %';
@@ -2963,63 +2843,38 @@ function dessinerPedago() {
   ctx.fillRect(0, 0, W, H);
 
   const p = getParametres();
-  // Calcul i(t) selon le mode
   let courant = 0;
-  if (pedagoState.mode === 'charge') {
-    courant = p.Imax * (1 - Math.exp(-pedagoState.t / p.tau));
-  } else if (pedagoState.mode === 'decharge') {
-    courant = p.Imax * Math.exp(-pedagoState.t / p.tau);
-  } else if (pedagoInterrupteurFerme) {
-    courant = 0; // au repos avec K fermé, en régime permanent : i = E/R
-    courant = p.Imax;
-  }
+  if (pedagoState.mode === 'charge') courant = p.Imax * (1 - Math.exp(-pedagoState.t / p.tau));
+  else if (pedagoState.mode === 'decharge') courant = p.Imax * Math.exp(-pedagoState.t / p.tau);
+  else if (pedagoInterrupteurFerme) courant = p.Imax;
 
-  // Circuit rectangle
   const x0 = 150, y0 = 80, x1 = 650, y1 = 240;
   ctx.strokeStyle = '#4fc3f7';
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.moveTo(x0, y0);
-  ctx.lineTo(x1, y0);
-  ctx.lineTo(x1, y1);
-  ctx.lineTo(x0, y1);
-  ctx.closePath();
+  ctx.moveTo(x0, y0); ctx.lineTo(x1, y0); ctx.lineTo(x1, y1); ctx.lineTo(x0, y1); ctx.closePath();
   ctx.stroke();
 
-  // Composants
-  // Résistance en haut gauche
   dessinerResistanceH(ctx, x0 + 100, y0);
-  ctx.fillStyle = '#ffd54f';
-  ctx.font = 'bold 12px sans-serif';
-  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ffd54f'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
   ctx.fillText('R', x0 + 100, y0 - 12);
 
-  // Bobine en haut droite
   dessinerBobineH(ctx, x0 + 380, y0);
-  ctx.fillStyle = '#4fc3f7';
-  ctx.fillText('L', x0 + 380, y0 - 12);
+  ctx.fillStyle = '#4fc3f7'; ctx.fillText('L', x0 + 380, y0 - 12);
 
-  // Pile en bas
   dessinerPileH(ctx, (x0 + x1) / 2, y1);
-  ctx.fillStyle = '#4caf50';
-  ctx.fillText('E = 9V', (x0 + x1) / 2, y1 + 25);
+  ctx.fillStyle = '#4caf50'; ctx.fillText('E = 9V', (x0 + x1) / 2, y1 + 25);
 
-  // Interrupteur à droite
   dessinerInterrupteurV(ctx, x1, (y0 + y1) / 2, pedagoInterrupteurFerme);
-  ctx.fillStyle = '#f44336';
-  ctx.fillText('K', x1 + 30, (y0 + y1) / 2);
+  ctx.fillStyle = '#f44336'; ctx.fillText('K', x1 + 30, (y0 + y1) / 2);
 
-  // Électrons
   if (courant > 0 || pedagoState.mode) {
     const vitesse = (courant / p.Imax) * 0.6 + 0.05;
     const time = performance.now() / 1000;
     dessinerElectrons(ctx, x0, y0, x1, y1, time, vitesse, pedagoState.mode);
   }
 
-  // Affichage i et U_L en overlay
-  ctx.fillStyle = '#ffeb3b';
-  ctx.font = 'bold 14px monospace';
-  ctx.textAlign = 'left';
+  ctx.fillStyle = '#ffeb3b'; ctx.font = 'bold 14px monospace'; ctx.textAlign = 'left';
   ctx.fillText(`i = ${formatCourant(courant)}`, 20, 30);
   const UL = pedagoState.mode === 'decharge' ? -p.E * Math.exp(-pedagoState.t / p.tau) :
     (pedagoState.mode === 'charge' ? p.E * Math.exp(-pedagoState.t / p.tau) : 0);
@@ -3028,96 +2883,52 @@ function dessinerPedago() {
 }
 
 function dessinerResistanceH(ctx, cx, cy) {
-  const w = 60;
-  ctx.strokeStyle = '#ffd54f';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(cx - w / 2, cy);
+  const w = 60; ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx - w / 2, cy);
   const n = 5, step = w / n;
-  for (let i = 0; i < n; i++) {
-    ctx.lineTo(cx - w / 2 + step * (i + 0.5), cy + (i % 2 === 0 ? -8 : 8));
-  }
-  ctx.lineTo(cx + w / 2, cy);
-  ctx.stroke();
+  for (let i = 0; i < n; i++) ctx.lineTo(cx - w / 2 + step * (i + 0.5), cy + (i % 2 === 0 ? -8 : 8));
+  ctx.lineTo(cx + w / 2, cy); ctx.stroke();
 }
 
 function dessinerBobineH(ctx, cx, cy) {
-  const w = 70;
-  ctx.strokeStyle = '#4fc3f7';
-  ctx.lineWidth = 3;
-  const n = 4, arcW = w / n;
-  ctx.beginPath();
-  ctx.moveTo(cx - w / 2, cy);
-  for (let i = 0; i < n; i++) {
-    ctx.arc(cx - w / 2 + arcW * (i + 0.5), cy, arcW / 2, Math.PI, 0, true);
-  }
-  ctx.lineTo(cx + w / 2, cy);
-  ctx.stroke();
+  const w = 70; ctx.strokeStyle = '#4fc3f7'; ctx.lineWidth = 3;
+  const n = 4, arcW = w / n; ctx.beginPath(); ctx.moveTo(cx - w / 2, cy);
+  for (let i = 0; i < n; i++) ctx.arc(cx - w / 2 + arcW * (i + 0.5), cy, arcW / 2, Math.PI, 0, true);
+  ctx.lineTo(cx + w / 2, cy); ctx.stroke();
 }
 
 function dessinerPileH(ctx, cx, cy) {
-  ctx.strokeStyle = '#4caf50';
-  ctx.fillStyle = '#fff';
-  ctx.lineWidth = 3;
-  ctx.fillRect(cx - 30, cy - 18, 60, 36);
-  ctx.strokeRect(cx - 30, cy - 18, 60, 36);
-  ctx.fillStyle = '#4caf50';
-  ctx.font = 'bold 18px sans-serif';
-  ctx.textAlign = 'center';
+  ctx.strokeStyle = '#4caf50'; ctx.fillStyle = '#fff'; ctx.lineWidth = 3;
+  ctx.fillRect(cx - 30, cy - 18, 60, 36); ctx.strokeRect(cx - 30, cy - 18, 60, 36);
+  ctx.fillStyle = '#4caf50'; ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center';
   ctx.fillText('+', cx - 12, cy + 6);
-  ctx.fillStyle = '#f44336';
-  ctx.fillText('−', cx + 12, cy + 6);
+  ctx.fillStyle = '#f44336'; ctx.fillText('−', cx + 12, cy + 6);
 }
 
 function dessinerInterrupteurV(ctx, cx, cy, ferme) {
-  ctx.strokeStyle = '#f44336';
-  ctx.fillStyle = '#fff';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(cx, cy - 25, 4, 0, 2 * Math.PI);
-  ctx.fill(); ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(cx, cy + 25, 4, 0, 2 * Math.PI);
-  ctx.fill(); ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(cx, cy - 25);
-  if (ferme) {
-    ctx.lineTo(cx, cy + 25);
-  } else {
-    ctx.lineTo(cx + 25, cy + 15);
-  }
+  ctx.strokeStyle = '#f44336'; ctx.fillStyle = '#fff'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(cx, cy - 25, 4, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy + 25, 4, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx, cy - 25);
+  if (ferme) ctx.lineTo(cx, cy + 25); else ctx.lineTo(cx + 25, cy + 15);
   ctx.stroke();
 }
 
 function dessinerElectrons(ctx, x0, y0, x1, y1, time, vitesse, mode) {
-  // Calculer la position des électrons sur le périmètre du rectangle
   const perimetre = 2 * (x1 - x0 + y1 - y0);
   const nbElectrons = 14;
   ctx.fillStyle = '#ffeb3b';
   for (let k = 0; k < nbElectrons; k++) {
     const offset = (time * vitesse * perimetre + k * perimetre / nbElectrons) % perimetre;
     let x, y;
-    const sideH = x1 - x0;
-    const sideV = y1 - y0;
-    if (offset < sideH) {
-      x = x0 + offset; y = y0;
-    } else if (offset < sideH + sideV) {
-      x = x1; y = y0 + (offset - sideH);
-    } else if (offset < 2 * sideH + sideV) {
-      x = x1 - (offset - sideH - sideV); y = y1;
-    } else {
-      x = x0; y = y1 - (offset - 2 * sideH - sideV);
-    }
-    ctx.beginPath();
-    ctx.arc(x, y, 4, 0, 2 * Math.PI);
-    ctx.fill();
+    const sideH = x1 - x0, sideV = y1 - y0;
+    if (offset < sideH) { x = x0 + offset; y = y0; }
+    else if (offset < sideH + sideV) { x = x1; y = y0 + (offset - sideH); }
+    else if (offset < 2 * sideH + sideV) { x = x1 - (offset - sideH - sideV); y = y1; }
+    else { x = x0; y = y1 - (offset - 2 * sideH - sideV); }
+    ctx.beginPath(); ctx.arc(x, y, 4, 0, 2 * Math.PI); ctx.fill();
   }
 }
-</script>
-<script>
-// ============================================================
-//  QCM
-// ============================================================
+
 const qcmReponses = {};
 function validerQCM(n) {
   const selected = document.querySelector(`.qcm-option[data-q="${n}"].selected`);
@@ -3145,9 +2956,6 @@ function validerQCM(n) {
   if (correct) jouerSon('valide'); else jouerSon('erreur');
 }
 
-// ============================================================
-//  ANIMATIONS APPLICATIONS
-// ============================================================
 function voirAnimationAppli(type) {
   const zone = document.getElementById('canvas-' + type);
   if (!zone) return;
@@ -3166,149 +2974,61 @@ function voirAnimationAppli(type) {
     ctx.fillRect(0, 0, W, H);
 
     if (type === 'allumage') {
-      // Bobine + bougie
-      ctx.fillStyle = '#4fc3f7';
-      ctx.font = 'bold 12px sans-serif';
-      ctx.textAlign = 'center';
+      ctx.fillStyle = '#4fc3f7'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('Bobine d\'allumage', W / 2, 20);
-      // Bobine
-      ctx.strokeStyle = '#4fc3f7';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(80, 80);
-      for (let i = 0; i < 6; i++) {
-        ctx.arc(90 + i * 20, 80, 10, Math.PI, 0, true);
-      }
+      ctx.strokeStyle = '#4fc3f7'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(80, 80);
+      for (let i = 0; i < 6; i++) ctx.arc(90 + i * 20, 80, 10, Math.PI, 0, true);
       ctx.stroke();
-      // Étincelle périodique
       const phase = (t % 2);
       if (phase < 0.15) {
-        // Étincelle
-        ctx.strokeStyle = '#ffeb3b';
-        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#ffeb3b'; ctx.lineWidth = 4;
         const cx = W - 100, cy = 80;
         for (let i = 0; i < 6; i++) {
           const ang = i * Math.PI / 3 + phase * 20;
           const r = 20 + Math.random() * 15;
-          ctx.beginPath();
-          ctx.moveTo(cx, cy);
-          ctx.lineTo(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r); ctx.stroke();
         }
       }
-      // Bougie
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(W - 105, 100, 10, 40);
-      ctx.fillStyle = '#ffeb3b';
-      ctx.beginPath();
-      ctx.arc(W - 100, 90, 8, 0, 2 * Math.PI);
-      ctx.fill();
-      ctx.fillStyle = '#aaa';
-      ctx.font = '11px sans-serif';
-      ctx.fillText('Bougie', W - 100, 165);
+      ctx.fillStyle = '#fff'; ctx.fillRect(W - 105, 100, 10, 40);
+      ctx.fillStyle = '#ffeb3b'; ctx.beginPath(); ctx.arc(W - 100, 90, 8, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = '#aaa'; ctx.font = '11px sans-serif'; ctx.fillText('Bougie', W - 100, 165);
     } else if (type === 'ballast') {
-      ctx.fillStyle = '#4fc3f7';
-      ctx.font = 'bold 12px sans-serif';
-      ctx.textAlign = 'center';
+      ctx.fillStyle = '#4fc3f7'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('Ballast + Tube néon', W / 2, 20);
-      // Tube
-      ctx.strokeStyle = '#4fc3f7';
-      ctx.lineWidth = 8;
-      ctx.beginPath();
-      ctx.moveTo(100, 60);
-      ctx.lineTo(W - 100, 60);
-      ctx.stroke();
-      // Lueur animée
+      ctx.strokeStyle = '#4fc3f7'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(100, 60); ctx.lineTo(W - 100, 60); ctx.stroke();
       const glow = (Math.sin(t * 3) + 1) / 2;
-      ctx.strokeStyle = `rgba(255, 235, 59, ${glow})`;
-      ctx.lineWidth = 10;
-      ctx.beginPath();
-      ctx.moveTo(100, 60);
-      ctx.lineTo(W - 100, 60);
+      ctx.strokeStyle = `rgba(255, 235, 59, ${glow})`; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(100, 60); ctx.lineTo(W - 100, 60); ctx.stroke();
+      ctx.strokeStyle = '#4fc3f7'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(100, 130);
+      for (let i = 0; i < 5; i++) ctx.arc(120 + i * 20, 130, 10, Math.PI, 0, true);
       ctx.stroke();
-      // Bobine (ballast)
-      ctx.strokeStyle = '#4fc3f7';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(100, 130);
-      for (let i = 0; i < 5; i++) {
-        ctx.arc(120 + i * 20, 130, 10, Math.PI, 0, true);
-      }
-      ctx.stroke();
-      ctx.fillStyle = '#4fc3f7';
-      ctx.font = '11px sans-serif';
-      ctx.fillText('Ballast (bobine)', W / 2, 165);
+      ctx.fillStyle = '#4fc3f7'; ctx.font = '11px sans-serif'; ctx.fillText('Ballast (bobine)', W / 2, 165);
     } else if (type === 'filtre') {
-      ctx.fillStyle = '#4fc3f7';
-      ctx.font = 'bold 12px sans-serif';
-      ctx.textAlign = 'center';
+      ctx.fillStyle = '#4fc3f7'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('Filtre RL — Passe-bas', W / 2, 20);
-      // Signal sinusoïdal rapide (entrée)
-      ctx.strokeStyle = '#f44336';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      for (let x = 40; x < W - 40; x++) {
-        const y = 80 + Math.sin((x + t * 200) / 10) * 20;
-        if (x === 40) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-      // Signal lent (sortie)
-      ctx.strokeStyle = '#4caf50';
-      ctx.beginPath();
-      for (let x = 40; x < W - 40; x++) {
-        const y = 140 + Math.sin((x + t * 200) / 30) * 15;
-        if (x === 40) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-      ctx.fillStyle = '#f44336';
-      ctx.font = '10px sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText('Entrée (haute fréq.)', 45, 60);
-      ctx.fillStyle = '#4caf50';
-      ctx.fillText('Sortie (basse fréq.)', 45, 130);
+      ctx.strokeStyle = '#f44336'; ctx.lineWidth = 2; ctx.beginPath();
+      for (let x = 40; x < W - 40; x++) { const y = 80 + Math.sin((x + t * 200) / 10) * 20; if (x === 40) ctx.moveTo(x, y); else ctx.lineTo(x, y); } ctx.stroke();
+      ctx.strokeStyle = '#4caf50'; ctx.beginPath();
+      for (let x = 40; x < W - 40; x++) { const y = 140 + Math.sin((x + t * 200) / 30) * 15; if (x === 40) ctx.moveTo(x, y); else ctx.lineTo(x, y); } ctx.stroke();
+      ctx.fillStyle = '#f44336'; ctx.font = '10px sans-serif'; ctx.textAlign = 'left'; ctx.fillText('Entrée (haute fréq.)', 45, 60);
+      ctx.fillStyle = '#4caf50'; ctx.fillText('Sortie (basse fréq.)', 45, 130);
     } else if (type === 'transfo') {
-      ctx.fillStyle = '#4fc3f7';
-      ctx.font = 'bold 12px sans-serif';
-      ctx.textAlign = 'center';
+      ctx.fillStyle = '#4fc3f7'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('Transformateur', W / 2, 20);
-      // Primaire (bobine gauche)
-      ctx.strokeStyle = '#4caf50';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      for (let i = 0; i < 4; i++) {
-        ctx.arc(120, 60 + i * 22, 8, Math.PI / 2, -Math.PI / 2, true);
-      }
-      ctx.stroke();
-      // Secondaire (bobine droite)
-      ctx.strokeStyle = '#ffd54f';
-      ctx.beginPath();
-      for (let i = 0; i < 6; i++) {
-        ctx.arc(W - 120, 50 + i * 18, 8, Math.PI / 2, -Math.PI / 2, true);
-      }
-      ctx.stroke();
-      // Flux animé
+      ctx.strokeStyle = '#4caf50'; ctx.lineWidth = 3; ctx.beginPath();
+      for (let i = 0; i < 4; i++) ctx.arc(120, 60 + i * 22, 8, Math.PI / 2, -Math.PI / 2, true); ctx.stroke();
+      ctx.strokeStyle = '#ffd54f'; ctx.beginPath();
+      for (let i = 0; i < 6; i++) ctx.arc(W - 120, 50 + i * 18, 8, Math.PI / 2, -Math.PI / 2, true); ctx.stroke();
       const phase = (Math.sin(t * 2) + 1) / 2;
-      ctx.strokeStyle = `rgba(79, 195, 247, ${phase})`;
-      ctx.setLineDash([5, 5]);
-      ctx.beginPath();
-      ctx.moveTo(150, 90);
-      ctx.lineTo(W - 150, 90);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = '#4caf50';
-      ctx.fillText('Primaire', 120, 150);
-      ctx.fillStyle = '#ffd54f';
-      ctx.fillText('Secondaire', W - 120, 150);
+      ctx.strokeStyle = `rgba(79, 195, 247, ${phase})`; ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.moveTo(150, 90); ctx.lineTo(W - 150, 90); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#4caf50'; ctx.fillText('Primaire', 120, 150);
+      ctx.fillStyle = '#ffd54f'; ctx.fillText('Secondaire', W - 120, 150);
     }
-
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
 }
 
-// ============================================================
-//  CONCLUSION
-// ============================================================
 const conclusionAttendus = {
   1: { type: 'text', reponses: ['1ms', '1 ms', '1.0ms', '1,0ms', '0.001s', '0,001s', '1e-3s', '0.001 s'] },
   2: { type: 'text', reponses: ['5.67ma', '5,67ma', '5.67 ma', '5,67 ma', '5.7ma', '5,7ma', '0.00567a', '0,00567a'] },
@@ -3397,19 +3117,14 @@ function reinitialiserConclusion() {
   document.getElementById('conclusionFinale').classList.remove('show');
 }
 
-function imprimerConclusion() {
-  window.print();
-}
+function imprimerConclusion() { window.print(); }
 
 function telechargerConclusion() {
   const texte = document.getElementById('conclusionTexte').innerText;
   const blob = new Blob([texte], { type: 'text/plain;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url;
-  a.download = 'conclusion_tp_rl.txt';
-  a.click();
-  URL.revokeObjectURL(url);
+  a.href = url; a.download = 'conclusion_tp_rl.txt'; a.click(); URL.revokeObjectURL(url);
   jouerSon('valide');
 }
 
@@ -3417,46 +3132,22 @@ function genererCertificat() {
   const nom = document.getElementById('certificatNom').value.trim();
   if (!nom) { alert('Saisis ton nom pour générer le certificat.'); return; }
   const date = new Date().toLocaleDateString('fr-FR');
-  const contenu = `
-    ╔═══════════════════════════════════════════════════╗
-    ║        CERTIFICAT DE RÉUSSITE — TP RL            ║
-    ║        Lycée Franco Arabe de Keur Madiabel       ║
-    ╠═══════════════════════════════════════════════════╣
-    ║                                                   ║
-    ║   Décerné à : ${nom.padEnd(35)}║
-    ║                                                   ║
-    ║   Pour avoir complété avec succès le TP sur       ║
-    ║   le circuit RL — Démarche expérimentale.        ║
-    ║                                                   ║
-    ║   Date : ${date.padEnd(40)}║
-    ║                                                   ║
-    ║   Enseignant : Djiby Tall — LFAKM                ║
-    ╚═══════════════════════════════════════════════════╝
-  `;
+  const contenu = `CERTIFICAT DE RÉUSSITE — TP RL\nDécerné à : ${nom}\nDate : ${date}`;
   const blob = new Blob([contenu], { type: 'text/plain;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url;
-  a.download = `certificat_tp_rl_${nom.replace(/\s/g, '_')}.txt`;
-  a.click();
-  URL.revokeObjectURL(url);
+  a.href = url; a.download = `certificat_tp_rl_${nom.replace(/\s/g, '_')}.txt`; a.click(); URL.revokeObjectURL(url);
   jouerSon('jingle');
 }
 
-// ============================================================
-//  EXERCICES
-// ============================================================
 function verifierExo1() {
   const v = (document.getElementById('exo1-rep').value || '').toLowerCase().trim().replace(/\s/g, '');
   const ok = ['5ms', '0.005s', '0,005s', '5e-3s', '5.0ms'].includes(v);
   const input = document.getElementById('exo1-rep');
   const fb = document.getElementById('exo1-fb');
-  input.classList.toggle('correct', ok);
-  input.classList.toggle('incorrect', !ok);
+  input.classList.toggle('correct', ok); input.classList.toggle('incorrect', !ok);
   fb.classList.add('show', ok ? 'success' : 'error');
-  fb.innerHTML = ok
-    ? '<strong>✅ Bravo !</strong> τ = L/R = 1/200 = 0,005 s = 5 ms.'
-    : '<strong>❌ Pas tout à fait.</strong> τ = L/R = 1/200 = 0,005 s = <strong>5 ms</strong>.';
+  fb.innerHTML = ok ? '<strong>✅ Bravo !</strong> τ = L/R = 1/200 = 0,005 s = 5 ms.' : '<strong>❌ Pas tout à fait.</strong> τ = L/R = 1/200 = 0,005 s = <strong>5 ms</strong>.';
   document.getElementById('exo-1').classList.toggle('reussi', ok);
   document.getElementById('exo-1').classList.toggle('echoue', !ok);
   jouerSon(ok ? 'valide' : 'erreur');
@@ -3467,12 +3158,9 @@ function verifierExo2() {
   const ok = ['2.22v', '2,22v', '2.2v', '2,2v', '2.2', '2,2'].includes(v);
   const input = document.getElementById('exo2-rep');
   const fb = document.getElementById('exo2-fb');
-  input.classList.toggle('correct', ok);
-  input.classList.toggle('incorrect', !ok);
+  input.classList.toggle('correct', ok); input.classList.toggle('incorrect', !ok);
   fb.classList.add('show', ok ? 'success' : 'error');
-  fb.innerHTML = ok
-    ? '<strong>✅ Excellent !</strong> U_L(τ) ≈ 0,37 × 6 = 2,22 V.'
-    : '<strong>❌ Presque !</strong> U_L(τ) = E × e⁻¹ ≈ 0,37 × 6 = <strong>2,22 V</strong>.';
+  fb.innerHTML = ok ? '<strong>✅ Excellent !</strong> U_L(τ) ≈ 0,37 × 6 = 2,22 V.' : '<strong>❌ Presque !</strong> U_L(τ) = E × e⁻¹ ≈ 0,37 × 6 = <strong>2,22 V</strong>.';
   document.getElementById('exo-2').classList.toggle('reussi', ok);
   document.getElementById('exo-2').classList.toggle('echoue', !ok);
   jouerSon(ok ? 'valide' : 'erreur');
@@ -3483,28 +3171,18 @@ function verifierExo3() {
   const ok = ['2kω', '2kohm', '2k', '2000ω', '2000ohm', '2000'].includes(v);
   const input = document.getElementById('exo3-rep');
   const fb = document.getElementById('exo3-fb');
-  input.classList.toggle('correct', ok);
-  input.classList.toggle('incorrect', !ok);
+  input.classList.toggle('correct', ok); input.classList.toggle('incorrect', !ok);
   fb.classList.add('show', ok ? 'success' : 'error');
-  fb.innerHTML = ok
-    ? '<strong>✅ Très bien !</strong> R = L/τ = 0,4 / 0,0002 = 2000 Ω = 2 kΩ.'
-    : '<strong>❌ Regarde bien :</strong> R = L/τ = 0,4 / (0,2×10⁻³) = 0,4 / 0,0002 = <strong>2000 Ω = 2 kΩ</strong>.';
+  fb.innerHTML = ok ? '<strong>✅ Très bien !</strong> R = L/τ = 0,4 / 0,0002 = 2000 Ω = 2 kΩ.' : '<strong>❌ Regarde bien :</strong> R = L/τ = 0,4 / (0,2×10⁻³) = 0,4 / 0,0002 = <strong>2000 Ω = 2 kΩ</strong>.';
   document.getElementById('exo-3').classList.toggle('reussi', ok);
   document.getElementById('exo-3').classList.toggle('echoue', !ok);
   jouerSon(ok ? 'valide' : 'erreur');
 }
 
-// ============================================================
-//  INITIALISATION FINALE
-// ============================================================
 document.addEventListener('DOMContentLoaded', () => {
-  // Auth fictif (bypass)
   document.body.classList.add('auth-ok');
-
-  // Afficher l'étape 2 (comme dans le RC original)
   allerEtape(2);
 });
-}
 </script>
 </body>
 </html>
