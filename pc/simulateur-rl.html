@@ -1919,24 +1919,22 @@ function marquerEtapeFaite(n) {
 </script>
 <script>
 // ============================================================
-//  ÉTAPE 3 — BRANCHEMENT OSCILLOSCOPE
+//  ÉTAPE 3 — BRANCHEMENT OSCILLOSCOPE (VERSION PROPRE)
 // ============================================================
 let filsBranchement = [];
 let dragStateBr = null;
 let canvasBranchement = null;
 let ctxBranchement = null;
 
-// Positions fixes sur le canvas de branchement
-// Positions fixes sur le canvas de branchement (Recadrées)
+// Positions fixes formant un beau rectangle
 const BR = {
   pile:         { x: 200, y: 450, rotation: 0 },
-  resistance:   { x: 500, y: 150, rotation: 0 },
-  interrupteur: { x: 750, y: 150, rotation: 0 },
-  bobine:       { x: 750, y: 450, rotation: 0 },
+  resistance:   { x: 350, y: 150, rotation: 0 },
+  interrupteur: { x: 650, y: 150, rotation: 0 },
+  bobine:       { x: 700, y: 450, rotation: 0 },
   oscillo:      { x: 250, y: 280, w: 180, h: 130 }
 };
 
-// Bornes de la bobine (positions fixes)
 function getBobinesBornes() {
   const cx = BR.bobine.x, cy = BR.bobine.y;
   return [
@@ -1944,10 +1942,13 @@ function getBobinesBornes() {
     { x: cx + 55, y: cy, name: '−' }
   ];
 }
-// Bornes oscillo
+
 function getOscilloBornes() {
   const o = BR.oscillo;
-  return [{ x: o.x + o.w - 10, y: o.y + 40, name: 'V1' }, { x: o.x + o.w - 10, y: o.y + 90, name: 'V2' }];
+  return [
+    { x: o.x + o.w - 10, y: o.y + 40, name: 'V1' }, 
+    { x: o.x + o.w - 10, y: o.y + 90, name: 'V2' }
+  ];
 }
 
 function initCanvasBranchement() {
@@ -1958,7 +1959,7 @@ function initCanvasBranchement() {
     canvasBranchement.addEventListener('mousedown', brMouseDown);
     canvasBranchement.addEventListener('mousemove', brMouseMove);
     canvasBranchement.addEventListener('mouseup', brMouseUp);
-    canvasBranchement.addEventListener('mouseleave', () => { dragStateBr = null; });
+    canvasBranchement.addEventListener('mouseleave', function() { dragStateBr = null; });
     canvasBranchement._bound = true;
   }
   dessinerBranchement();
@@ -1993,37 +1994,87 @@ function dessinerBranchement() {
     ctxBranchement.beginPath(); ctxBranchement.moveTo(0, y); ctxBranchement.lineTo(W, y); ctxBranchement.stroke();
   }
 
-    // Circuit principal (piste fermée, connectée aux bornes exactes)
+  // TRACÉ DU CIRCUIT PARFAIT (RECTANGLE FERMÉ)
   ctxBranchement.strokeStyle = '#4fc3f7';
   ctxBranchement.lineWidth = 4;
   ctxBranchement.beginPath();
 
-  // On récupère les coordonnées exactes des bornes des composants
   const pPile = getBornes({type:'pile', x:BR.pile.x, y:BR.pile.y, rotation:0});
   const pRes  = getBornes({type:'resistance', x:BR.resistance.x, y:BR.resistance.y, rotation:0});
   const pInt  = getBornes({type:'interrupteur', x:BR.interrupteur.x, y:BR.interrupteur.y, rotation:0});
   const pBob  = getBornes({type:'bobine', x:BR.bobine.x, y:BR.bobine.y, rotation:0});
 
-  // Fil 1 : Pile (gauche) -> Coin supérieur gauche -> Résistance (gauche)
+  // Ligne 1 : Pile vers le haut, puis vers la Résistance
   ctxBranchement.moveTo(pPile[0].x, pPile[0].y);
   ctxBranchement.lineTo(pPile[0].x, pRes[0].y);
   ctxBranchement.lineTo(pRes[0].x, pRes[0].y);
 
-  // Fil 2 : Résistance (droite) -> Interrupteur (gauche)
+  // Ligne 2 : Résistance vers Interrupteur
   ctxBranchement.moveTo(pRes[1].x, pRes[1].y);
   ctxBranchement.lineTo(pInt[0].x, pInt[0].y);
 
-  // Fil 3 : Interrupteur (droite) -> Bobine (droite)
+  // Ligne 3 : Interrupteur vers le bas, puis vers Bobine
   ctxBranchement.moveTo(pInt[1].x, pInt[1].y);
+  ctxBranchement.lineTo(pInt[1].x, pBob[1].y);
   ctxBranchement.lineTo(pBob[1].x, pBob[1].y);
 
-  // Fil 4 : Bobine (gauche) -> Pile (droite)
+  // Ligne 4 : Bobine vers Pile (en bas)
   ctxBranchement.moveTo(pBob[0].x, pBob[0].y);
   ctxBranchement.lineTo(pPile[1].x, pPile[1].y);
 
   ctxBranchement.stroke();
-    });
-  });
+
+  // Dessin des composants
+  dessinerComposantFixe(ctxBranchement, 'pile', BR.pile.x, BR.pile.y, BR.pile.rotation);
+  dessinerComposantFixe(ctxBranchement, 'resistance', BR.resistance.x, BR.resistance.y, BR.resistance.rotation);
+  dessinerComposantFixe(ctxBranchement, 'bobine', BR.bobine.x, BR.bobine.y, BR.bobine.rotation);
+  dessinerComposantFixe(ctxBranchement, 'interrupteur', BR.interrupteur.x, BR.interrupteur.y, BR.interrupteur.rotation);
+
+  // Dessin de l'oscilloscope
+  dessinerOscillo();
+
+  // Fils de branchement (les fils verts)
+  for (let i = 0; i < filsBranchement.length; i++) {
+    const f = filsBranchement[i];
+    const p1 = getBrPointGlobal(f.p1);
+    const p2 = getBrPointGlobal(f.p2);
+    ctxBranchement.strokeStyle = '#4caf50';
+    ctxBranchement.lineWidth = 3;
+    ctxBranchement.beginPath();
+    ctxBranchement.moveTo(p1.x, p1.y);
+    ctxBranchement.lineTo(p2.x, p2.y);
+    ctxBranchement.stroke();
+    
+    const pts = [p1, p2];
+    for (let j = 0; j < pts.length; j++) {
+      ctxBranchement.beginPath();
+      ctxBranchement.arc(pts[j].x, pts[j].y, 7, 0, 2 * Math.PI);
+      ctxBranchement.fillStyle = '#2e7d32';
+      ctxBranchement.fill();
+      ctxBranchement.strokeStyle = '#a5d6a7';
+      ctxBranchement.lineWidth = 2;
+      ctxBranchement.stroke();
+    }
+  }
+
+  // Repères visuels sur la bobine
+  const b = getBobinesBornes();
+  for (let idx = 0; idx < b.length; idx++) {
+    const borne = b[idx];
+    ctxBranchement.beginPath();
+    ctxBranchement.arc(borne.x, borne.y, 6, 0, 2 * Math.PI);
+    ctxBranchement.fillStyle = '#fff';
+    ctxBranchement.fill();
+    ctxBranchement.strokeStyle = '#4fc3f7';
+    ctxBranchement.lineWidth = 2;
+    ctxBranchement.stroke();
+
+    ctxBranchement.fillStyle = idx === 0 ? '#4caf50' : '#f44336';
+    ctxBranchement.font = 'bold 18px sans-serif';
+    ctxBranchement.textAlign = 'center';
+    ctxBranchement.textBaseline = 'middle';
+    ctxBranchement.fillText(idx === 0 ? '+' : '−', borne.x, borne.y - 15);
+  }
 }
 
 function dessinerComposantFixe(ctx, type, x, y, rotation) {
@@ -2094,7 +2145,6 @@ function dessinerComposantFixe(ctx, type, x, y, rotation) {
 
 function dessinerOscillo() {
   const o = BR.oscillo;
-  // Boîtier
   ctxBranchement.fillStyle = '#0d47a1';
   ctxBranchement.strokeStyle = '#4fc3f7';
   ctxBranchement.lineWidth = 3;
@@ -2102,7 +2152,6 @@ function dessinerOscillo() {
   roundRect(ctxBranchement, o.x, o.y, o.w, o.h, 8);
   ctxBranchement.fill();
   ctxBranchement.stroke();
-  // Écran
   ctxBranchement.fillStyle = '#000';
   ctxBranchement.fillRect(o.x + 15, o.y + 15, o.w - 55, o.h - 30);
   ctxBranchement.strokeStyle = '#1a3a5a';
@@ -2113,12 +2162,11 @@ function dessinerOscillo() {
     ctxBranchement.lineTo(o.x + 15 + (o.w - 55) * i / 5, o.y + o.h - 15);
     ctxBranchement.stroke();
   }
-  // Titre
   ctxBranchement.fillStyle = '#4fc3f7';
   ctxBranchement.font = 'bold 11px sans-serif';
   ctxBranchement.textAlign = 'center';
   ctxBranchement.fillText('OSCILLO', o.x + o.w / 2 - 10, o.y - 6);
-  // Bornes V1 et V2
+  
   const bornes = getOscilloBornes();
   ctxBranchement.font = 'bold 10px sans-serif';
   ctxBranchement.textAlign = 'left';
@@ -2126,12 +2174,13 @@ function dessinerOscillo() {
   ctxBranchement.beginPath();
   ctxBranchement.arc(bornes[0].x, bornes[0].y, 6, 0, 2 * Math.PI);
   ctxBranchement.fill();
-  ctxBranchement.fillText('V1 (+)', bornes[0].x + 10, bornes[0].y + 3);
+  ctxBranchement.fillText('V1 (+)', bornes[0].x - 45, bornes[0].y + 3);
+  
   ctxBranchement.fillStyle = '#ffeb3b';
   ctxBranchement.beginPath();
   ctxBranchement.arc(bornes[1].x, bornes[1].y, 6, 0, 2 * Math.PI);
   ctxBranchement.fill();
-  ctxBranchement.fillText('V2 (−)', bornes[1].x + 10, bornes[1].y + 3);
+  ctxBranchement.fillText('V2 (−)', bornes[1].x - 45, bornes[1].y + 3);
 }
 
 function roundRect(ctx, x, y, w, h, r) {
@@ -2149,25 +2198,18 @@ function roundRect(ctx, x, y, w, h, r) {
 }
 
 function getBrPointGlobal(p) {
-  if (p.kind === 'oscillo' && p.idx != null) {
-    return getOscilloBornes()[p.idx];
-  }
-  if (p.kind === 'bobine' && p.idx != null) {
-    return getBobinesBornes()[p.idx];
-  }
+  if (p.kind === 'oscillo' && p.idx != null) return getOscilloBornes()[p.idx];
+  if (p.kind === 'bobine' && p.idx != null) return getBobinesBornes()[p.idx];
   return { x: p.x || 0, y: p.y || 0 };
 }
 
 function brMouseDown(evt) {
   const m = getBrMousePos(evt);
-  for (const f of filsBranchement) {
+  for (let i = 0; i < filsBranchement.length; i++) {
+    const f = filsBranchement[i];
     const p1 = getBrPointGlobal(f.p1), p2 = getBrPointGlobal(f.p2);
-    if (Math.hypot(m.x - p1.x, m.y - p1.y) < 14) {
-      dragStateBr = { fil: f, end: 1 }; return;
-    }
-    if (Math.hypot(m.x - p2.x, m.y - p2.y) < 14) {
-      dragStateBr = { fil: f, end: 2 }; return;
-    }
+    if (Math.hypot(m.x - p1.x, m.y - p1.y) < 14) { dragStateBr = { fil: f, end: 1 }; return; }
+    if (Math.hypot(m.x - p2.x, m.y - p2.y) < 14) { dragStateBr = { fil: f, end: 2 }; return; }
   }
 }
 
@@ -2197,11 +2239,11 @@ function brMouseUp(evt) {
 
 function trouverSnapBr(m) {
   const o = getOscilloBornes();
-  if (Math.hypot(m.x - o[0].x, m.y - o[0].y) < 35) return { kind: 'oscillo', idx: 0, x: o[0].x, y: o[0].y };
-  if (Math.hypot(m.x - o[1].x, m.y - o[1].y) < 35) return { kind: 'oscillo', idx: 1, x: o[1].x, y: o[1].y };
+  if (Math.hypot(m.x - o[0].x, m.y - o[0].y) < 30) return { kind: 'oscillo', idx: 0, x: o[0].x, y: o[0].y };
+  if (Math.hypot(m.x - o[1].x, m.y - o[1].y) < 30) return { kind: 'oscillo', idx: 1, x: o[1].x, y: o[1].y };
   const b = getBobinesBornes();
-  if (Math.hypot(m.x - b[0].x, m.y - b[0].y) < 35) return { kind: 'bobine', idx: 0, x: b[0].x, y: b[0].y };
-  if (Math.hypot(m.x - b[1].x, m.y - b[1].y) < 35) return { kind: 'bobine', idx: 1, x: b[1].x, y: b[1].y };
+  if (Math.hypot(m.x - b[0].x, m.y - b[0].y) < 30) return { kind: 'bobine', idx: 0, x: b[0].x, y: b[0].y };
+  if (Math.hypot(m.x - b[1].x, m.y - b[1].y) < 30) return { kind: 'bobine', idx: 1, x: b[1].x, y: b[1].y };
   return null;
 }
 
@@ -2214,72 +2256,44 @@ function getBrMousePos(evt) {
 
 function verifierBranchement() {
   const msg = document.getElementById('verifBranchement');
-  // Vérifier : 1 fil connecte oscillo V1 → bobine +, et 1 fil connecte oscillo V2 → bobine −
   let v1VersPlus = false;
   let v2VersMoins = false;
-  filsBranchement.forEach(f => {
+  
+  for (let i = 0; i < filsBranchement.length; i++) {
+    const f = filsBranchement[i];
     const p1 = f.p1, p2 = f.p2;
-    const paires = [[p1, p2], [p2, p1]];
-    for (const [a, b] of paires) {
-      if (a.kind === 'oscillo' && a.idx === 0 && b.kind === 'bobine' && b.idx === 0) v1VersPlus = true;
-      if (a.kind === 'oscillo' && a.idx === 1 && b.kind === 'bobine' && b.idx === 1) v2VersMoins = true;
-    }
-  });
-    // ✅ REPÈRES VISUELS DES BORNES DE LA BOBINE
-  const b = getBobinesBornes();
-  b.forEach((borne, idx) => {
-    ctxBranchement.beginPath();
-    ctxBranchement.arc(borne.x, borne.y, 6, 0, 2 * Math.PI);
-    ctxBranchement.fillStyle = '#fff';
-    ctxBranchement.fill();
-    ctxBranchement.strokeStyle = '#4fc3f7';
-    ctxBranchement.lineWidth = 2;
-    ctxBranchement.stroke();
+    if (p1.kind === 'oscillo' && p1.idx === 0 && p2.kind === 'bobine' && p2.idx === 0) v1VersPlus = true;
+    if (p2.kind === 'oscillo' && p2.idx === 0 && p1.kind === 'bobine' && p1.idx === 0) v1VersPlus = true;
+    
+    if (p1.kind === 'oscillo' && p1.idx === 1 && p2.kind === 'bobine' && p2.idx === 1) v2VersMoins = true;
+    if (p2.kind === 'oscillo' && p2.idx === 1 && p1.kind === 'bobine' && p1.idx === 1) v2VersMoins = true;
+  }
 
-    ctxBranchement.fillStyle = idx === 0 ? '#4caf50' : '#f44336';
-    ctxBranchement.font = 'bold 18px sans-serif';
-    ctxBranchement.textAlign = 'center';
-    ctxBranchement.textBaseline = 'middle';
-    ctxBranchement.fillText(idx === 0 ? '+' : '−', borne.x, borne.y - 15);
-  });
-
-  // ✅ REPÈRES VISUELS DES BORNES DE L'OSCILLO
-  const o = getOscilloBornes();
-  o.forEach((borne, idx) => {
-    ctxBranchement.beginPath();
-    ctxBranchement.arc(borne.x, borne.y, 6, 0, 2 * Math.PI);
-    ctxBranchement.fillStyle = idx === 0 ? '#4fc3f7' : '#ffeb3b';
-    ctxBranchement.fill();
-    ctxBranchement.strokeStyle = '#fff';
-    ctxBranchement.lineWidth = 2;
-    ctxBranchement.stroke();
-  });
-
-  const lignes = [
-    { ok: v1VersPlus, txt: 'Voie 1 (+) → borne + de la bobine' },
-    { ok: v2VersMoins, txt: 'Voie 2 (−) → borne − de la bobine' }
-  ];
-
+  let html = '';
   if (v1VersPlus && v2VersMoins) {
     msg.className = 'verif-message success show';
-    msg.innerHTML = '<strong>🎉 Branchement correct !</strong><ul>' +
-      lignes.map(l => `<li class="ok">${l.txt}</li>`).join('') + '</ul>';
+    html = '<strong>🎉 Branchement correct !</strong><ul>';
+    html += '<li class="ok">Voie 1 (+) → borne + de la bobine</li>';
+    html += '<li class="ok">Voie 2 (−) → borne − de la bobine</li>';
+    html += '</ul>';
+    msg.innerHTML = html;
     jouerSon('valide');
     etapesValidees[3] = true;
     marquerEtapeFaite(3);
     const s4 = document.querySelector('.step-item[data-step="4"]');
     if (s4) s4.classList.remove('locked');
-    setTimeout(() => allerEtape(4), 1300);
+    setTimeout(function() { allerEtape(4); }, 1300);
   } else {
     msg.className = 'verif-message error show';
-    msg.innerHTML = '<strong>⚠️ Le branchement n\'est pas encore correct :</strong><ul>' +
-      lignes.map(l => `<li class="${l.ok ? 'ok' : 'ko'}">${l.txt}</li>`).join('') + '</ul>' +
-      '<p style="margin-top:8px;">💡 Glisse les poignées vertes vers les bornes correspondantes.</p>';
+    html = '<strong>⚠️ Le branchement n\'est pas encore correct :</strong><ul>';
+    html += '<li class="' + (v1VersPlus ? 'ok' : 'ko') + '">Voie 1 (+) → borne + de la bobine</li>';
+    html += '<li class="' + (v2VersMoins ? 'ok' : 'ko') + '">Voie 2 (−) → borne − de la bobine</li>';
+    html += '</ul><p style="margin-top:8px;">💡 Glisse les poignées vertes exactement sur les points blancs de la bobine.</p>';
+    msg.innerHTML = html;
     jouerSon('erreur');
   }
 }
 </script>
-<script>
 // ============================================================
 //  ÉTAPE 4 — ANALYSE / COURBES / ANIMATIONS
 // ============================================================
