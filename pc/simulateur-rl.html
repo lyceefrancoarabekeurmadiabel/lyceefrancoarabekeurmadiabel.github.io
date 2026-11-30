@@ -1927,12 +1927,13 @@ let canvasBranchement = null;
 let ctxBranchement = null;
 
 // Positions fixes sur le canvas de branchement
+// Positions fixes sur le canvas de branchement (Recadrées)
 const BR = {
-  pile:         { x: 120, y: 480, rotation: 0 },
-  resistance:   { x: 450, y: 120, rotation: 0 },
-  bobine:       { x: 780, y: 480, rotation: 0 },
-  interrupteur: { x: 780, y: 120, rotation: 0 },
-  oscillo:      { x: 120, y: 120, w: 180, h: 130 }
+  pile:         { x: 200, y: 450, rotation: 0 },
+  resistance:   { x: 500, y: 150, rotation: 0 },
+  interrupteur: { x: 750, y: 150, rotation: 0 },
+  bobine:       { x: 750, y: 450, rotation: 0 },
+  oscillo:      { x: 250, y: 280, w: 180, h: 130 }
 };
 
 // Bornes de la bobine (positions fixes)
@@ -1992,49 +1993,35 @@ function dessinerBranchement() {
     ctxBranchement.beginPath(); ctxBranchement.moveTo(0, y); ctxBranchement.lineTo(W, y); ctxBranchement.stroke();
   }
 
-  // Circuit principal (piste fermée)
+    // Circuit principal (piste fermée, connectée aux bornes exactes)
   ctxBranchement.strokeStyle = '#4fc3f7';
-  ctxBranchement.lineWidth = 3;
+  ctxBranchement.lineWidth = 4;
   ctxBranchement.beginPath();
-  ctxBranchement.moveTo(120, 480); // pile bas
-  ctxBranchement.lineTo(450, 480);
-  ctxBranchement.lineTo(780, 480); // bobine
-  ctxBranchement.lineTo(780, 120); // inter
-  ctxBranchement.lineTo(450, 120);
-  ctxBranchement.lineTo(120, 120);
-  ctxBranchement.lineTo(120, 480);
+
+  // On récupère les coordonnées exactes des bornes des composants
+  const pPile = getBornes({type:'pile', x:BR.pile.x, y:BR.pile.y, rotation:0});
+  const pRes  = getBornes({type:'resistance', x:BR.resistance.x, y:BR.resistance.y, rotation:0});
+  const pInt  = getBornes({type:'interrupteur', x:BR.interrupteur.x, y:BR.interrupteur.y, rotation:0});
+  const pBob  = getBornes({type:'bobine', x:BR.bobine.x, y:BR.bobine.y, rotation:0});
+
+  // Fil 1 : Pile (gauche) -> Coin supérieur gauche -> Résistance (gauche)
+  ctxBranchement.moveTo(pPile[0].x, pPile[0].y);
+  ctxBranchement.lineTo(pPile[0].x, pRes[0].y);
+  ctxBranchement.lineTo(pRes[0].x, pRes[0].y);
+
+  // Fil 2 : Résistance (droite) -> Interrupteur (gauche)
+  ctxBranchement.moveTo(pRes[1].x, pRes[1].y);
+  ctxBranchement.lineTo(pInt[0].x, pInt[0].y);
+
+  // Fil 3 : Interrupteur (droite) -> Bobine (droite)
+  ctxBranchement.moveTo(pInt[1].x, pInt[1].y);
+  ctxBranchement.lineTo(pBob[1].x, pBob[1].y);
+
+  // Fil 4 : Bobine (gauche) -> Pile (droite)
+  ctxBranchement.moveTo(pBob[0].x, pBob[0].y);
+  ctxBranchement.lineTo(pPile[1].x, pPile[1].y);
+
   ctxBranchement.stroke();
-
-  // Pile
-  dessinerComposantFixe(ctxBranchement, 'pile', BR.pile.x, BR.pile.y, BR.pile.rotation);
-  // Résistance
-  dessinerComposantFixe(ctxBranchement, 'resistance', BR.resistance.x, BR.resistance.y, BR.resistance.rotation);
-  // Bobine
-  dessinerComposantFixe(ctxBranchement, 'bobine', BR.bobine.x, BR.bobine.y, BR.bobine.rotation);
-  // Interrupteur
-  dessinerComposantFixe(ctxBranchement, 'interrupteur', BR.interrupteur.x, BR.interrupteur.y, BR.interrupteur.rotation);
-
-  // Oscilloscope
-  dessinerOscillo();
-
-  // Fils de branchement
-  filsBranchement.forEach(f => {
-    const p1 = getBrPointGlobal(f.p1);
-    const p2 = getBrPointGlobal(f.p2);
-    ctxBranchement.strokeStyle = '#4caf50';
-    ctxBranchement.lineWidth = 3;
-    ctxBranchement.beginPath();
-    ctxBranchement.moveTo(p1.x, p1.y);
-    ctxBranchement.lineTo(p2.x, p2.y);
-    ctxBranchement.stroke();
-    [p1, p2].forEach(p => {
-      ctxBranchement.beginPath();
-      ctxBranchement.arc(p.x, p.y, 7, 0, 2 * Math.PI);
-      ctxBranchement.fillStyle = '#2e7d32';
-      ctxBranchement.fill();
-      ctxBranchement.strokeStyle = '#a5d6a7';
-      ctxBranchement.lineWidth = 2;
-      ctxBranchement.stroke();
     });
   });
 }
